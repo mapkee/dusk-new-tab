@@ -10,6 +10,8 @@ const maxWallpaperLength = 2_500_000;
 
 const brands = [
   { id: "youtube", host: "youtube.com", color: "#ed373e", label: "YouTube", url: "https://www.youtube.com/" },
+  { id: "github", host: "github.com", color: "#7562a9", label: "GitHub", url: "https://github.com/" },
+  { id: "chatgpt", host: "chatgpt.com", color: "#218977", label: "ChatGPT", url: "https://chatgpt.com/" },
   { id: "twitch", host: "twitch.tv", color: "#985df0", label: "Twitch", url: "https://www.twitch.tv/" },
   { id: "yandex", host: "music.yandex.ru", color: "#c5a00c", label: "Ямузыка", url: "https://music.yandex.ru/" },
   { id: "soundcloud", host: "soundcloud.com", color: "#f17a3e", label: "SoundCloud", url: "https://soundcloud.com/" },
@@ -22,6 +24,11 @@ const fonts = {
   mono: '"SF Mono", Consolas, ui-monospace, monospace',
   serif: 'Georgia, "Liberation Serif", serif',
 };
+for (const item of FONT_CATALOG) fonts[item.id] = `"${item.family}", system-ui, sans-serif`;
+for (const key of ['clockFont','dateFont','labelFont','searchFont','uiFont']) {
+  const select=document.querySelector(`[data-setting="${key}"]`);
+  for (const item of FONT_CATALOG) select.add(new Option(item.name,item.id));
+}
 const engines = {
   google: "https://www.google.com/search?q=",
   yandex: "https://yandex.ru/search/?text=",
@@ -41,17 +48,21 @@ const defaults = {
   showClock: true, showDate: true, clockFormat: "12", period: false, seconds: false, zone: "local",
   dateStyle: "long", clockFont: "soft", clockWeight: "600", clockColor: "#d7d7da", clockSize: 143, clockOpacity: 90,
   showSearch: true, engine: "google", searchHint: "", searchWidth: 470,
-  showLinks: true, linkLabels: true, newTabLinks: false, iconStyle: "glass", iconSize: 62, iconRadius: 27, glyphSize: 65, columns: 6,
+  showLinks: true, linkLabels: true, newTabLinks: false, iconStyle: "glass", iconSize: 62, iconRadius: 27, glyphSize: 65, columns: 4,
   align: "center", order: "time-search-links", vertical: -5, spacing: 24, accent: "#cbbce9",
+  dateFont:"soft", labelFont:"soft", searchFont:"soft", uiFont:"soft",
   dateColor: "#e0dfe4", clockShadow: 40, dateIcon: true,
   glyphColor: "#e0dee6", labelColor: "#e6e5e9", labelOpacity: 100, tileBorder: 32, tileShadow: 35,
   searchColor: "#eeedf0", searchOpacity: 12, searchFontSize: 16,
-  horizontal: 0, mobileColumns: "3", showQuickAdd: true,
+  horizontal: 0, mobileColumns: "2", showQuickAdd: true,
   wallX: 50, wallY: 50, saturation: 100,
   colonSize: 7, colonGap: 38, clockTracking: -5, dateSize: 13, dateOpacity: 90, dateGap: 13, dateBadge: true,
   linkGap: 9, labelSize: 12, glassOpacity: 12, glassBlur: 14,
   searchHeight: 54, searchRadius: 28, searchNewTab: false, reduceMotion: false,
-  links: brands.map(({ id, label, url }) => ({ id, label, url, icon: "auto" })),
+  links: ["youtube", "github", "soundcloud", "chatgpt"].map(key => {
+    const {id,label,url}=brands.find(brand=>brand.id===key);
+    return {id,label,url,icon:"auto"};
+  }),
 };
 
 const dialog = $("#settings");
@@ -99,7 +110,15 @@ function normalizeSetting(key, value, control) {
   return typeof value === "string" ? value.trim().slice(0, control.maxLength) : fallback;
 }
 
+function legacyStarterLinks(items) {
+  const legacyIds = ["youtube", "twitch", "yandex", "soundcloud", "vk", "mail"];
+  return Array.isArray(items) && items.length===6 && items.every((link,index)=>{
+    const brand=brands.find(b=>b.id===legacyIds[index]);
+    return link && link.id===brand.id && link.label===brand.label && link.url===brand.url && (!link.icon || link.icon==='auto') && !link.image && !link.tint && !link.ink;
+  });
+}
 function normalizeLinks(items) {
+  if (legacyStarterLinks(items)) items=defaults.links;
   const ids = new Set();
   return (Array.isArray(items) ? items : defaults.links).slice(0, maxLinks).flatMap((link, index) => {
     const url = webAddress(link?.url);
@@ -124,6 +143,10 @@ function normalize(input) {
   const raw = input && typeof input === "object" ? input : {};
   const output = {};
   for (const [key, control] of controls) output[key] = normalizeSetting(key, raw[key], control);
+  if (legacyStarterLinks(raw.links)) {
+    if (raw.columns === 6) output.columns = 4;
+    if (raw.mobileColumns === '3') output.mobileColumns = '2';
+  }
   output.links = normalizeLinks(raw.links);
   output.customWallpaper = typeof raw.customWallpaper === "string" && raw.customWallpaper.length <= maxWallpaperLength && validImage.test(raw.customWallpaper)
     ? raw.customWallpaper : "";
@@ -145,6 +168,7 @@ let settings = readSettings() ?? normalize(defaults);
 let statusTimer;
 let editingLink = null;
 let formatterKey;
+let clockFitKey = '';
 let timeFormatter;
 let dateFormatter;
 let lastDateText;
@@ -225,11 +249,32 @@ function setFormatters(current) {
   formatterKey = key;
 }
 
+function fitClock(current) {
+  const width = Math.max(100, dashboard.clientWidth - 4);
+  const key = [width,current.clockFont,current.clockWeight,current.seconds,current.period,current.clockTracking,current.colonSize,current.colonGap].join('/');
+  if (clockFitKey !== key) {
+    const measure = document.createElement('div');
+    measure.className = 'clock-demo clock-measure';
+    measure.style.fontSize = '200px';
+    measure.innerHTML = '<span class="clock-value">88<span class="clock-separator">:</span>88' +
+      (current.seconds ? '<span class="clock-separator">:</span>88' : '') + '</span>' +
+      (current.period ? '<span class="period">PM</span>' : '');
+    document.body.append(measure);
+    const measured = measure.getBoundingClientRect().width;
+    measure.remove();
+    root.style.setProperty('--clock-fit-size', `${Math.min(200, 200 * width / Math.max(1,measured))}px`);
+    clockFitKey = key;
+  }
+  const preview = $('#clock-preview');
+  if (preview) preview.replaceChildren(clockValue.cloneNode(true),clockPeriod.cloneNode(true));
+  const readout = $('#clock-size-readout');
+  if (readout) readout.textContent = `${Math.round(parseFloat(getComputedStyle(clock).fontSize))} px на экране`;
+}
 function tick(current = settings) {
-  if (!current.showClock && !current.showDate) return;
+  if (!current.showClock && !current.showDate && !dialog.open) return;
   setFormatters(current);
   const now = new Date();
-  if (current.showClock) {
+  if (current.showClock || dialog.open) {
     const parts = timeFormatter.formatToParts(now);
     const time = parts.filter((part) => ["hour", "minute", "second"].includes(part.type)).map((part) => part.value).join(":");
     if (clockValue.textContent !== time) {
@@ -255,12 +300,15 @@ function tick(current = settings) {
       lastDateText = date;
     }
   }
+  fitClock(current);
 }
 
 function paint(current) {
   const background = current.wallpaper === "custom" ? current.customWallpaper : wallpaperById.get(current.wallpaper)?.image;
   const tileWidth = Math.max(79, current.iconSize + 2);
   const css = {
+    "--date-font":fonts[current.dateFont], "--label-font":fonts[current.labelFont],
+    "--search-font":fonts[current.searchFont], "--ui-font":fonts[current.uiFont],
     "--date-color": current.dateColor, "--clock-shadow": current.clockShadow / 100,
     "--glyph-color": current.glyphColor, "--label-color": current.labelColor, "--label-opacity": current.labelOpacity / 100,
     "--tile-border": current.tileBorder / 100, "--tile-shadow": current.tileShadow / 100,
@@ -324,8 +372,6 @@ function paint(current) {
   blocks.links.hidden = !current.showLinks;
   search.placeholder = current.searchHint;
   tick(current);
-  const preview = $("#clock-preview");
-  if (preview) { preview.replaceChildren(clockValue.cloneNode(true), clockPeriod.cloneNode(true)); }
 }
 
 function renderGallery() {
@@ -883,4 +929,18 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) tick
 renderControls();
 renderLinks();
 paint(settings);
+const refitClock = () => { clockFitKey = ''; fitClock(settings); };
+let clockRefitFrame = 0;
+const scheduleClockRefit = () => {
+  if (clockRefitFrame) return;
+  clockRefitFrame = requestAnimationFrame(() => { clockRefitFrame = 0; refitClock(); });
+};
+let observedClockWidth = -1;
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(entries => {
+  const width = entries[0].contentRect.width;
+  if (Math.abs(width - observedClockWidth) > .5) { observedClockWidth = width; scheduleClockRefit(); }
+}).observe(dashboard);
+window.addEventListener('resize', scheduleClockRefit);
+document.fonts?.addEventListener('loadingdone', scheduleClockRefit);
+document.fonts?.ready.then(scheduleClockRefit);
 setInterval(tick, 500);

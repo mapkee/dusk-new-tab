@@ -1,7 +1,7 @@
 <p align="center"><img src="extension/assets/dusk.svg" width="72" alt="Dusk"></p>
 <h1 align="center">Dusk</h1>
 <p align="center">Твоя вкладка. Твой ритм.</p>
-<p align="center"><a href="downloads/v1.4.0/Dusk-Chromium.zip"><strong>Скачать для компьютера</strong></a> · <a href="https://mapkee.github.io/dusk-new-tab/"><strong>Открыть на iPhone</strong></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/mapkee/dusk-new-tab/v1.4.0/downloads/v1.4.0/Dusk-Chromium.zip"><strong>Скачать для компьютера</strong></a> · <a href="https://mapkee.github.io/dusk-new-tab/"><strong>Открыть на iPhone</strong></a></p>
 
 ![Dusk на компьютере и iPhone](store/hero.png)
 
@@ -19,7 +19,7 @@
 
 ## Установка
 
-**Brave, Chrome и Edge.** Скачай [Dusk-Chromium.zip](downloads/v1.4.0/Dusk-Chromium.zip), распакуй в постоянную папку. Открой `brave://extensions`, `chrome://extensions` или `edge://extensions`, включи режим разработчика и нажми «Загрузить распакованное расширение». Выбери папку с `manifest.json`.
+**Brave, Chrome и Edge.** Скачай [Dusk-Chromium.zip](https://raw.githubusercontent.com/mapkee/dusk-new-tab/v1.4.0/downloads/v1.4.0/Dusk-Chromium.zip), распакуй в постоянную папку. Открой `brave://extensions`, `chrome://extensions` или `edge://extensions`, включи режим разработчика и нажми «Загрузить распакованное расширение». Выбери папку с `manifest.json`.
 
 **iPhone и iPad.** Открой [Dusk](https://mapkee.github.io/dusk-new-tab/) в Safari. Нажми «Поделиться» → «На экран “Домой”» → «Добавить». Если доступен пункт «Открывать как веб-приложение», включи его. Внутри Dusk есть кнопка с подсказкой установки. Дождись первой полной загрузки и сохранения файлов — после этого интерфейс и готовые обои доступны без интернета.
 
@@ -27,7 +27,7 @@
 
 **Safari на Mac.** В Safari → Настройки → Основные укажи адрес Dusk как домашнюю страницу и выбери её для новых вкладок и окон.
 
-**Firefox 142+.** Скачай [Dusk-Firefox.zip](downloads/v1.4.0/Dusk-Firefox.zip). В `about:debugging#/runtime/this-firefox` нажми «Загрузить временное дополнение» и выбери ZIP. Установка действует до перезапуска браузера.
+**Firefox 142+.** Скачай [Dusk-Firefox.zip](https://raw.githubusercontent.com/mapkee/dusk-new-tab/v1.4.0/downloads/v1.4.0/Dusk-Firefox.zip). В `about:debugging#/runtime/this-firefox` нажми «Загрузить временное дополнение» и выбери ZIP. Установка действует до перезапуска браузера.
 
 ## Вся коллекция macOS
 

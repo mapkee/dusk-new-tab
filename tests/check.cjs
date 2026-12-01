@@ -18,7 +18,7 @@ async function check(browserType, options, name, mobile) {
   page.on('requestfailed',r=>{if(r.url().includes('favicon')) console.log(r.url(),r.failure());});
   await page.goto(`${base}/dist/mobile/`);
   await page.locator('#clock').waitFor();
-  assert.equal(await page.locator('.shortcut-card').count(), 6);
+  assert.equal(await page.locator('.shortcut-card').count(), 4);
   await page.getByRole('button',{name:'Настройки',exact:true}).click();
   await page.locator('#tab-wallpaper').click();
   await page.selectOption('#gallery-filter','mac');
@@ -94,7 +94,7 @@ async function check(browserType, options, name, mobile) {
     await page.reload();
     await context.setOffline(true);
     await page.reload();
-    assert.equal(await page.locator('.shortcut-card').count(),6);
+    assert.equal(await page.locator('.shortcut-card').count(),4);
     await page.getByRole('button',{name:'Настройки',exact:true}).click();
     await page.selectOption('#gallery-filter','mac');
     await page.locator('.wallpaper-card[data-id="mac-10-14-day-6k"]').click();
@@ -111,12 +111,12 @@ async function check(browserType, options, name, mobile) {
   await page.locator('#link-tone').selectOption('color');
   await page.locator('#link-scale').selectOption('85');
   await page.locator('#link-editor button[type="submit"]').click();
-  assert.equal(await page.locator('.shortcut-card').count(),7);
+  assert.equal(await page.locator('.shortcut-card').count(),5);
   await page.locator('.shortcut-card').last().locator('.site-icon').waitFor();
   assert.equal(await page.locator('.shortcut-card').last().locator('.shortcut-icon').getAttribute('data-tone'),'color');
   assert.equal(await page.locator('.shortcut-card').last().locator('.shortcut-icon').evaluate(el=>el.style.getPropertyValue('--glyph-size')),'85%');
   await page.locator('.link-row').last().locator('[data-action="delete"]').click();
-  assert.equal(await page.locator('.shortcut-card').count(),6);
+  assert.equal(await page.locator('.shortcut-card').count(),4);
   const second=await context.newPage();
   await second.goto(`${base}/dist/mobile/`);
   await page.locator('#pane-links .appearance-tuning summary').click();

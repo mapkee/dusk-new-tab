@@ -33,7 +33,7 @@ def build_mobile():
     with TemporaryDirectory(dir=ROOT / 'dist') as temp:
         site = Path(temp)
         shutil.copytree(source / 'assets', site / 'assets')
-        for name in ('app.js', 'styles.css', 'wallpapers.js'):
+        for name in ('app.js', 'styles.css', 'wallpapers.js', 'fonts.js', 'fonts.css'):
             shutil.copy(source / name, site / name)
         for path in mobile.iterdir():
             if path.name != 'sw.template.js':

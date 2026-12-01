@@ -55,7 +55,7 @@ pack.innerHTML = '<p id="offline-pack-status" role="status">Обои досту�
 document.getElementById('wallpaper-grid').before(pack);
 const info = document.createElement('div');
 info.className = 'app-info';
-info.innerHTML = '<p>Dusk 1.5.0 · Веб-приложение</p><button id="check-update" class="control-button" type="button">Проверить обновления</button><p id="update-status" role="status"></p>';
+info.innerHTML = '<p>Dusk 1.6.0 · Веб-приложение</p><button id="check-update" class="control-button" type="button">Проверить обновления</button><p id="update-status" role="status"></p>';
 document.getElementById('pane-layout').append(info);
 
 function workerRequest(type, progress = () => {}) {
@@ -103,7 +103,7 @@ document.getElementById('check-update').addEventListener('click', async () => {
   try {
     if (!duskRegistration) throw Error();
     await duskRegistration.update();
-    status.textContent = duskRegistration.installing ? 'Обновление загружается. Страница обновится автоматически.' : 'Обновлений нет. У тебя Dusk 1.5.0.';
+    status.textContent = duskRegistration.installing ? 'Обновление загружается. Страница обновится автоматически.' : 'Обновлений нет. У тебя Dusk 1.6.0.';
   } catch { status.textContent = 'Проверка недоступна. Проверь подключение.'; }
 });
 document.addEventListener('visibilitychange', () => {

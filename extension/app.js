@@ -32,9 +32,9 @@ const engines = {
 const defaults = {
   wallpaper: "graphite", customWallpaper: "", backgroundColor: "#19191b", dim: 14, blur: 0, fit: "cover",
   showClock: true, showDate: true, clockFormat: "12", period: false, seconds: false, zone: "local",
-  clockFont: "soft", clockWeight: "600", clockColor: "#d7d7da", clockSize: 143, clockOpacity: 90,
+  dateStyle: "long", clockFont: "soft", clockWeight: "600", clockColor: "#d7d7da", clockSize: 143, clockOpacity: 90,
   showSearch: true, engine: "google", searchHint: "", searchWidth: 470,
-  showLinks: true, linkLabels: true, newTabLinks: false, iconStyle: "glass", iconSize: 62, columns: 6,
+  showLinks: true, linkLabels: true, newTabLinks: false, iconStyle: "glass", iconSize: 62, iconRadius: 27, glyphSize: 65, columns: 6,
   align: "center", order: "time-search-links", vertical: -5, spacing: 24, accent: "#cbbce9",
   links: brands.map(({ id, label, url }) => ({ id, label, url, icon: "auto" })),
 };
@@ -183,8 +183,8 @@ function renderRangeValue(control) {
 }
 
 function setFormatters(current) {
-  const { zone, clockFormat, seconds } = current;
-  const key = `${zone}/${clockFormat}/${seconds}`;
+  const { zone, clockFormat, seconds, dateStyle } = current;
+  const key = `${zone}/${clockFormat}/${seconds}/${dateStyle}`;
   if (key === formatterKey) return;
   const timeZone = zone === "local" ? undefined : zone;
   timeFormatter = new Intl.DateTimeFormat("en-US", {
@@ -192,7 +192,12 @@ function setFormatters(current) {
     second: seconds ? "2-digit" : undefined,
     hourCycle: clockFormat === "24" ? "h23" : "h12", timeZone,
   });
-  dateFormatter = new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "long", timeZone });
+  const dateFormats = {
+    long: { weekday: "long", day: "numeric", month: "long" },
+    short: { day: "numeric", month: "short" },
+    numeric: { day: "2-digit", month: "2-digit", year: "numeric" }
+  };
+  dateFormatter = new Intl.DateTimeFormat("ru-RU", { ...dateFormats[dateStyle], timeZone });
   formatterKey = key;
 }
 
@@ -248,6 +253,8 @@ function paint(current) {
     "--gap": `${current.spacing}px`,
     "--accent": current.accent,
     "--icon-size": `${current.iconSize}px`,
+    "--icon-radius": `${current.iconRadius}%`,
+    "--glyph-size": `${current.glyphSize}%`,
     "--tile-width": `${tileWidth}px`,
     "--grid-width": `${tileWidth * current.columns + (current.columns - 1) * 9}px`,
   };
@@ -363,17 +370,19 @@ function previewIcon() {
     tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "", image: draftImage });
 }
 linkEditor.addEventListener("input", previewIcon);
-$("#link-icon").addEventListener("change", () => { iconRevision++; draftImage = ""; previewIcon(); });
-$("#clear-icon").addEventListener("click", () => { iconRevision++; draftImage = ""; previewIcon(); });
+$("#link-icon").addEventListener("change", () => { iconRevision++; linkEditor.querySelector('[type="submit"]').disabled = false; draftImage = ""; previewIcon(); });
+$("#clear-icon").addEventListener("click", () => { iconRevision++; linkEditor.querySelector('[type="submit"]').disabled = false; draftImage = ""; previewIcon(); });
 $("#custom-icon-file").addEventListener("change", async (event) => {
   const file = event.target.files[0];
   event.target.value = "";
   if (!file) return;
-  const revision = ++iconRevision;
   if (file.size > 8 * 1024 * 1024 || !["image/png","image/webp","image/jpeg"].includes(file.type)) {
     showStatus("Выбери PNG, WebP или JPG размером до 8 МБ.", true);
     return;
   }
+  const revision = ++iconRevision;
+  const saveButton = linkEditor.querySelector('[type="submit"]');
+  saveButton.disabled = true;
   try {
     const bitmap = await createImageBitmap(file);
     try {
@@ -387,9 +396,11 @@ $("#custom-icon-file").addEventListener("change", async (event) => {
       previewIcon();
     } finally { bitmap.close(); }
   } catch { if (revision === iconRevision) showStatus("Не удалось открыть значок.", true); }
+  finally { if (revision === iconRevision) saveButton.disabled = false; }
 });
 function openEditor(link) {
   iconRevision++;
+  linkEditor.querySelector('[type="submit"]').disabled = false;
   draftImage = link?.image || "";
   $("#icon-tint").value = link?.tint || "#9f92aa";
   $("#use-icon-tint").checked = Boolean(link?.tint);
@@ -435,7 +446,7 @@ function restoreBonjourr(raw) {
 
 async function importSettings(file) {
   try {
-    if (file.size > 3_000_000) throw new Error("Файл настроек слишком большой.");
+    if (file.size > 16_000_000) throw new Error("Файл настроек слишком большой.");
     const data = JSON.parse(await file.text());
     const ownFormat = [formatName, "sumrak"].includes(data?.format) && data.version === 1 && data.settings && typeof data.settings === "object";
     const next = ownFormat ? normalize(data.settings) : data && typeof data === "object" ? restoreBonjourr(data) : null;
@@ -591,6 +602,16 @@ blocks.search.addEventListener("submit", (event) => {
   location.assign((addressLike && webAddress(query)) || `${engines[settings.engine]}${encodeURIComponent(query)}`);
 });
 search.addEventListener("input", () => { blocks.search.dataset.filled = String(Boolean(search.value.trim())); });
+
+const layouts = {
+  classic: { align: "center", order: "time-search-links", clockSize: 143, iconSize: 62, spacing: 24, vertical: -5 },
+  compact: { align: "center", order: "time-links-search", clockSize: 96, iconSize: 48, spacing: 14, vertical: -2 },
+  side: { align: "left", order: "time-search-links", clockSize: 128, iconSize: 58, spacing: 20, vertical: 2 }
+};
+$("#layout-presets").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-layout]");
+  if (button && update(layouts[button.dataset.layout])) showStatus("Макет применён");
+});
 
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
 function selectTab(active, focus = false) {

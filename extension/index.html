@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <title>Dusk · Новая вкладка</title>
   <link rel="icon" href="assets/icon-32.png">
@@ -96,6 +96,7 @@
           <label class="field">Формат<select data-setting="clockFormat"><option value="12">12 часов</option><option value="24">24 часа</option></select></label>
           <label class="field switch-field">Показывать AM/PM<input type="checkbox" data-setting="period"></label>
           <label class="field switch-field">Показывать секунды<input type="checkbox" data-setting="seconds"></label>
+          <label class="field">Вид даты<select data-setting="dateStyle"><option value="long">С днём недели</option><option value="short">День и месяц</option><option value="numeric">Числами</option></select></label>
           <label class="field">Часовой пояс<select data-setting="zone"><option value="local">Как на устройстве</option><option value="Europe/Moscow">Москва</option><option value="Europe/London">Лондон</option><option value="Europe/Berlin">Берлин</option><option value="Asia/Dubai">Дубай</option><option value="Asia/Tokyo">Токио</option><option value="America/New_York">Нью-Йорк</option><option value="America/Los_Angeles">Лос-Анджелес</option><option value="UTC">UTC</option></select></label>
           <label class="field">Шрифт<select data-setting="clockFont"><option value="soft">Мягкий</option><option value="clean">Геометрический</option><option value="mono">Моноширинный</option><option value="serif">С засечками</option></select></label>
           <label class="field">Толщина<select data-setting="clockWeight"><option value="400">Обычная</option><option value="500">Средняя</option><option value="600">Полужирная</option><option value="700">Жирная</option><option value="800">Очень жирная</option></select></label>
@@ -131,6 +132,8 @@
           <label class="field switch-field">Открывать в новой вкладке<input type="checkbox" data-setting="newTabLinks"></label>
           <label class="field">Стиль иконок<select data-setting="iconStyle"><option value="glass">Дымчатое стекло</option><option value="contrast">Тёмные плитки</option><option value="outline">Контур</option><option value="bare">Только значки</option><option value="color">Цветные плитки</option></select></label>
           <label class="field field-range"><span>Размер иконок <output></output></span><input type="range" min="42" max="92" data-unit="px" data-setting="iconSize"></label>
+          <label class="field field-range"><span>Скругление плиток <output></output></span><input type="range" min="0" max="50" data-unit="%" data-setting="iconRadius"></label>
+          <label class="field field-range"><span>Значок внутри плитки <output></output></span><input type="range" min="35" max="94" data-unit="%" data-setting="glyphSize"></label>
           <label class="field field-range"><span>Ярлыков в ряду <output></output></span><input type="range" min="2" max="10" data-setting="columns"></label>
         </div>
       </section>
@@ -145,6 +148,11 @@
       </section>
 
       <section class="pane" id="pane-layout" role="tabpanel" aria-labelledby="tab-layout" hidden>
+        <div id="layout-presets" aria-label="Готовые макеты" role="group">
+          <button type="button" class="layout-card" data-layout="classic"><span class="layout-mini" aria-hidden="true"><i></i><b></b><em></em></span>Классика</button>
+          <button type="button" class="layout-card" data-layout="compact"><span class="layout-mini" aria-hidden="true"><i></i><b></b><em></em></span>Компактный</button>
+          <button type="button" class="layout-card" data-layout="side"><span class="layout-mini" aria-hidden="true"><i></i><b></b><em></em></span>Слева</button>
+        </div>
         <div class="fields">
           <label class="field">По горизонтали<select data-setting="align"><option value="center">По центру</option><option value="left">Слева</option><option value="right">Справа</option></select></label>
           <label class="field">Порядок блоков<select data-setting="order"><option value="time-search-links">Часы → Поиск → Ярлыки</option><option value="time-links-search">Часы → Ярлыки → Поиск</option><option value="search-time-links">Поиск → Часы → Ярлыки</option><option value="search-links-time">Поиск → Ярлыки → Часы</option><option value="links-time-search">Ярлыки → Часы → Поиск</option><option value="links-search-time">Ярлыки → Поиск → Часы</option></select></label>

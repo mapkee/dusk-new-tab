@@ -93,7 +93,7 @@ svg { display: block; width: 20px; height: 20px; }
   text-shadow: 0 2px 9px #08080b65;
 }
 #clock[data-seconds="true"] { font-size: calc(min(200px, 16vw) * var(--clock-factor, .715)); }
-#clock .clock-separator {
+:is(#clock,.clock-demo) .clock-separator {
   display: inline-block;
   position: relative;
   overflow: hidden;
@@ -105,7 +105,7 @@ svg { display: block; width: 20px; height: 20px; }
   text-shadow: none;
   letter-spacing: 0;
 }
-#clock .clock-separator::before, #clock .clock-separator::after {
+:is(#clock,.clock-demo) .clock-separator::before, :is(#clock,.clock-demo) .clock-separator::after {
   position: absolute;
   left: 50%;
   width: var(--colon-size, .07em);
@@ -115,8 +115,8 @@ svg { display: block; width: 20px; height: 20px; }
   background: var(--clock-color);
   content: "";
 }
-#clock .clock-separator::before { top: var(--colon-top, 31%); }
-#clock .clock-separator::after { top: var(--colon-bottom, 69%); }
+:is(#clock,.clock-demo) .clock-separator::before { top: var(--colon-top, 31%); }
+:is(#clock,.clock-demo) .clock-separator::after { top: var(--colon-bottom, 69%); }
 #clock .period { font-size: .16em; font-weight: 650; letter-spacing: .03em; }
 .date-row {
   display: inline-flex;
@@ -591,3 +591,77 @@ svg { display: block; width: 20px; height: 20px; }
 #install-guide::backdrop { background:#0008; backdrop-filter:blur(8px); }
 #install-guide h2 { margin-top:0; } #install-guide li { margin:12px 0; }
 #install-guide .control-button { min-height:44px; }
+#clock { text-shadow:0 3px 14px rgb(0 0 0 / var(--clock-shadow,.4)); }
+.dashboard { left:var(--horizontal,0); }
+.date-row { color:var(--date-color,#e0dfe4); }
+.shortcut-icon,.link-row-icon { color:var(--glyph-color,#e0dee6); border-color:rgb(255 255 255 / var(--tile-border,.32)); box-shadow:inset 0 1px 2px #ffffff20,0 8px 20px rgb(0 0 0 / var(--tile-shadow,.35)); }
+.shortcut-icon svg,.shortcut-icon img,.link-row-icon svg,.link-row-icon img { opacity:var(--glyph-opacity,1); }
+.shortcut-icon[data-custom-ink="true"] svg,.link-row-icon[data-custom-ink="true"] svg { color:var(--glyph-color); }
+.shortcut-icon[data-tone] img,.link-row-icon[data-tone] img { opacity:var(--glyph-opacity,1); }
+.shortcut-icon[data-tone="inherit"] .site-icon,.shortcut-icon[data-tone="mono"] .site-icon,.link-row-icon[data-tone="mono"] .site-icon { filter:url("#dusk-ink-default"); }
+[data-icon-style="color"] .shortcut-icon[data-tone="inherit"] .site-icon { filter:none; }
+.monogram { font-size:calc(1em * var(--glyph-scale,1)); opacity:var(--glyph-opacity,1); }
+.shortcut-label { color:var(--label-color); opacity:var(--label-opacity,1); }
+.search-form { background:rgb(255 255 255 / var(--search-opacity,.24)); }
+.search-form input { color:var(--search-color); font-size:var(--search-font-size,16px); }
+.quick-add { grid-column:1/-1; flex-basis:100%; margin-top:12px; padding:10px 18px; border:1px dashed #ffffff35; border-radius:14px; background:#17151e33; color:#e4dfe8; font:inherit; font-size:13px; }
+:root[data-quick-add="false"] .quick-add { display:none; }
+.clock-preview-card { padding:18px 12px; margin-bottom:16px; border:1px solid #ffffff13; border-radius:20px; background:#19181e; text-align:center; }
+.preview-caption { display:block; font-size:11px; color:#a49baa; margin-bottom:16px; letter-spacing:.04em; }
+.clock-demo { font-family:var(--clock-font); font-weight:var(--clock-weight); color:var(--clock-color); opacity:var(--clock-opacity); font-size:calc(104px * var(--clock-factor)); line-height:1; letter-spacing:var(--clock-tracking); white-space:nowrap; }
+.clock-demo .period { font-size:.16em; margin-left:.4em; }
+.offline-pack { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px; margin:0 0 14px; background:#ffffff06; border:1px solid #ffffff12; border-radius:14px; }
+.offline-pack p { font-size:12px; color:#bdb5c5; margin:0; flex:1 1 130px; }
+.appearance-tuning { margin:0 0 16px; border:1px solid #ffffff17; border-radius:16px; padding:0 14px; background:#ffffff04; }
+.appearance-tuning summary { padding:14px 0; cursor:pointer; font-size:14px; font-weight:600; }
+.appearance-tuning summary small { display:block; padding-top:5px; font-size:11px; font-weight:400; color:#afa6bb; }
+#settings .appearance-tuning .fields { border:0; padding:0; background:none; }
+.style-presets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:4px 0 12px; }
+.style-presets [data-appearance="color"] { background:linear-gradient(120deg,#70528377,#9c674877); }
+.app-info { font-size:11px; color:#a69caf; margin:16px 0 0; text-align:center; }
+@media(max-width:600px) {
+  .screen { min-height:100svh; padding:64px 24px max(90px,env(safe-area-inset-bottom)); }
+  .dashboard { gap:var(--gap); width:100%; }
+  #clock { font-size:calc(min(200px,42vw) * var(--clock-factor)); }
+  #clock[data-seconds="true"] { font-size:calc(min(200px,25vw) * var(--clock-factor)); }
+  .search-form { width:calc(100% * (.65 + .35 * var(--search-factor))); }
+  .shortcut-grid { display:grid; grid-template-columns:repeat(var(--mobile-columns,3),minmax(0,1fr)); gap:18px var(--link-gap); width:min(100%,360px); }
+  .shortcut-card { width:100%; padding:0; gap:9px; }
+  .shortcut-icon { width:var(--icon-size); height:var(--icon-size); max-width:100%; }
+  :root[data-mobile-columns="4"] .shortcut-icon { width:min(var(--icon-size),17vw); height:min(var(--icon-size),17vw); }
+  .shortcut-label { font-size:var(--label-size); max-width:100%; }
+  .quick-add { margin-top:0; min-height:44px; }
+  .open-settings { width:48px; height:48px; bottom:max(20px,env(safe-area-inset-bottom)); right:20px; border-radius:17px; }
+  .install-dusk { left:20px; bottom:max(20px,env(safe-area-inset-bottom)); min-height:44px; padding:10px 16px; border-radius:15px; background:#22202bd9; backdrop-filter:blur(16px); }
+  #settings { inset:auto 0 var(--keyboard-bottom,0px); height:calc(var(--visible-height,100dvh) - 12px); max-height:calc(var(--visible-height,100dvh) - 12px); width:100%; margin:0; border-radius:26px 26px 0 0; background:#24222b; }
+  #settings::backdrop { background:#09081077; backdrop-filter:blur(10px); }
+  #settings .settings-header { padding:17px 18px 14px; }
+  #settings .settings-heading img { width:34px; height:34px; }
+  #settings .settings-heading h1 { font-size:22px; }
+  #settings .brand-name { font-size:10px; }
+  #settings .tabs { margin:0 14px 12px; padding:4px; border-radius:15px; }
+  #settings .tabs button { min-height:44px; font-size:12px; }
+  #settings .settings-body { padding:0 16px 24px; scroll-padding-block:20px; }
+  #settings .fields { padding-inline:14px; border:1px solid #ffffff0b; background:#ffffff04; }
+  #settings .field { font-size:14px; gap:14px; min-height:58px; padding-block:12px; }
+  #settings .field select,#settings .field input[type="text"] { font-size:16px; min-height:42px; max-width:58%; }
+  #settings .field-stack input[type="text"] { max-width:100%; }
+  #settings .field-range { display:grid; grid-template-columns:minmax(0,1fr) 64px; padding-right:0; gap:10px; }
+  #settings .field-range > span { grid-column:1/-1; }
+  #settings .field-range .exact-value { position:static; width:64px; height:38px; font-size:16px; text-align:center; }
+  #settings .field-range input[type="range"] { min-height:34px; }
+  #settings .control-button { min-height:42px; padding-inline:12px; font-size:13px; }
+  #settings .settings-footer { padding:12px 16px max(14px,env(safe-area-inset-bottom)); background:#24222b; }
+  #settings .wallpaper-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 10px; }
+  #settings .wallpaper-label { font-size:12px; }
+  #settings .gallery-tools { gap:10px; }
+  #settings .link-row { gap:8px; padding-block:12px; }
+  #settings .link-row-actions { gap:0; }
+  #settings .link-row-actions .icon-button { min-width:32px; width:32px; }
+  #settings .link-row-text { min-width:0; }
+  #settings .link-editor { padding:8px 12px 14px; background:#19181e; border-radius:18px; }
+  #settings .editor-actions { position:sticky; bottom:0; background:#19181ef5; padding-block:12px; z-index:1; }
+  .panel-status { bottom:80px; }
+}
+@media(max-width:360px) { #settings .field { font-size:13px; } #settings .tabs button { font-size:11px; } .screen { padding-inline:18px; } }
+@media(max-height:500px) and (orientation:landscape) { .screen { padding:35px 70px 65px; } .dashboard { gap:14px; } #clock { font-size:calc(135px * var(--clock-factor)); } .shortcut-grid { display:flex; max-width:100%; } .shortcut-card { width:65px; } .quick-add { flex-basis:auto; } }

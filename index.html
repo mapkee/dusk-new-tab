@@ -81,10 +81,18 @@
     <div class="settings-body" id="settings-body">
       <section class="pane" id="pane-wallpaper" role="tabpanel" aria-labelledby="tab-wallpaper">
         <div class="pane-top">
-          <h2>Обои Dusk</h2>
+          <h2>Обои</h2>
           <label class="control-button upload-button" for="wallpaper-file"><svg aria-hidden="true"><use href="#glyph-upload"/></svg> Свои обои</label>
           <input id="wallpaper-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/bmp">
         </div>
+        <div class="gallery-tools">
+          <label class="visually-hidden" for="gallery-filter">Коллекция обоев</label>
+          <select id="gallery-filter"><option value="all">Все коллекции</option><option value="mac">macOS</option><option value="local">Dusk и мои обои</option></select>
+          <button type="button" class="control-button" id="random-wallpaper">Случайные обои</button>
+        </div>
+        <label class="visually-hidden" for="wallpaper-search">Поиск обоев</label>
+        <input id="wallpaper-search" type="search" placeholder="Найти обои по названию">
+        <p id="gallery-empty" hidden>Обои с таким названием не найдены.</p>
         <div id="wallpaper-grid" class="wallpaper-grid" aria-label="Обои"></div>
         <div class="fields wallpaper-fields">
           <label class="field field-color">Цвет фона<input type="color" data-setting="backgroundColor" aria-label="Цвет фона"></label>
@@ -165,6 +173,14 @@
           <label class="field field-range"><span>Смещение по высоте <output></output></span><input type="range" min="-24" max="24" data-unit="%" data-setting="vertical"></label>
           <label class="field field-range"><span>Расстояние между блоками <output></output></span><input type="range" min="8" max="58" data-unit="px" data-setting="spacing"></label>
         </div>
+        <details class="connect"><summary>Подключить другой браузер</summary>
+          <p>Адрес стартовой страницы</p>
+          <input readonly aria-label="Адрес Dusk" value="https://mapkee.github.io/dusk-new-tab/">
+          <button type="button" class="control-button" id="copy-address">Скопировать адрес</button>
+          <p>В Safari на iPhone установи <a href="https://apps.apple.com/app/id6481118559" target="_blank" rel="noopener noreferrer">Homepage for Safari</a>, укажи этот адрес и включи расширение. В настройках Safari выбери Homepage для новых вкладок.</p>
+          <p>На Mac укажи адрес в Safari → Настройки → Основные и выбери домашнюю страницу для новых вкладок.</p>
+          <a href="https://github.com/mapkee/dusk-new-tab/releases/latest" target="_blank" rel="noopener noreferrer">Сборки для компьютера</a>
+        </details>
       </section>
     </div>
 

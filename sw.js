@@ -1,4 +1,4 @@
-const CACHE = 'dusk-mobile-33a628de1e47335a';
+const CACHE = 'dusk-mobile-8aa6ffbbd7359fe9';
 const files = ["./app.js", "./assets/amber-thumb.webp", "./assets/amber.webp", "./assets/dusk.svg", "./assets/graphite-thumb.webp", "./assets/graphite.webp", "./assets/icon-128.png", "./assets/icon-16.png", "./assets/icon-32.png", "./assets/icon-48.png", "./assets/icon-96.png", "./assets/iris-thumb.webp", "./assets/iris.webp", "./assets/lunar-thumb.webp", "./assets/lunar.webp", "./assets/moss-thumb.webp", "./assets/moss.webp", "./assets/sand-thumb.webp", "./assets/sand.webp", "./boot.js", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./index.html", "./site.webmanifest", "./styles.css", "./wallpapers.js"];
 
 self.addEventListener('install', event => {

@@ -129,6 +129,7 @@ let timeFormatter;
 let dateFormatter;
 let lastDateText;
 let galleryKey;
+let wallpaperRequest = 0;
 
 function showStatus(message, error = false) {
   const status = $("#panel-status");
@@ -141,6 +142,7 @@ function showStatus(message, error = false) {
 
 function setState(next) {
   const previous = settings;
+  if (next.wallpaper !== previous.wallpaper) wallpaperRequest++;
   settings = next;
   renderControls();
   paint(settings);
@@ -245,9 +247,12 @@ function paint(current) {
     "--wall-scale": current.blur ? 1 + current.blur / 200 : 1,
     "--clock-font": fonts[current.clockFont],
     "--clock-weight": current.clockWeight,
+    "--clock-factor": current.clockSize / 200,
     "--clock-size": `${current.clockSize}px`,
     "--clock-color": current.clockColor,
     "--clock-opacity": current.clockOpacity / 100,
+    "--search-factor": current.searchWidth / 700,
+    "--icon-factor": current.iconSize / 92,
     "--search-width": `${current.searchWidth}px`,
     "--lift": `${current.vertical}vh`,
     "--gap": `${current.spacing}px`,
@@ -278,9 +283,18 @@ function paint(current) {
 }
 
 function renderGallery() {
-  const key = settings.customWallpaper;
+  const query = $("#wallpaper-search").value.trim().toLowerCase();
+  const group = $("#gallery-filter").value;
+  const key = [settings.customWallpaper, query, group].join("|");
   if (galleryKey !== key) {
-    const cards = key ? [{ id: "custom", name: "Мои обои", thumb: key }, ...WALLPAPERS] : WALLPAPERS;
+    const all = settings.customWallpaper
+      ? [{ id: "custom", name: "Мои обои", thumb: settings.customWallpaper }, ...WALLPAPERS]
+      : WALLPAPERS;
+    const cards = all.filter(item =>
+      (group === "all" || (item.collection || "local") === group) &&
+      item.name.toLowerCase().includes(query));
+    $("#gallery-empty").hidden = cards.length > 0;
+
     const tpl = $("#wallpaper-card");
     wallpaperGrid.replaceChildren(...cards.map((wallpaper) => {
       const button = tpl.content.firstElementChild.cloneNode(true);
@@ -292,6 +306,7 @@ function renderGallery() {
     }));
     galleryKey = key;
   }
+  $("#random-wallpaper").disabled = !Array.from(wallpaperGrid.children).some(b => b.dataset.id !== settings.wallpaper);
   for (const button of wallpaperGrid.children) button.setAttribute("aria-pressed", String(button.dataset.id === settings.wallpaper));
 }
 
@@ -512,11 +527,34 @@ for (const [key, control] of controls) {
   }
 }
 
-wallpaperGrid.addEventListener("click", (event) => {
+async function selectWallpaper(id) {
+  const request = ++wallpaperRequest;
+  if (id === settings.wallpaper) return;
+  const item = wallpaperById.get(id);
+  if (item?.image?.startsWith("https://")) {
+    const image = new Image();
+    image.referrerPolicy = "no-referrer";
+    image.src = item.image;
+    showStatus("Загрузка обоев…");
+    try {
+      await image.decode();
+    } catch {
+      if (request === wallpaperRequest) showStatus("Не удалось загрузить обои. Проверь подключение.", true);
+      return;
+    }
+  }
+  if (request === wallpaperRequest && update({ wallpaper: id, dim: item?.dim ?? 20 })) showStatus("Обои установлены");
+}
+
+wallpaperGrid.addEventListener("click", event => {
   const button = event.target.closest(".wallpaper-card");
-  if (!button || button.dataset.id === settings.wallpaper) return;
-  const wallpaper = button.dataset.id;
-  update({ wallpaper, dim: wallpaperById.get(wallpaper)?.dim ?? 20 });
+  if (button) selectWallpaper(button.dataset.id);
+});
+$("#gallery-filter").addEventListener("change", renderGallery);
+$("#wallpaper-search").addEventListener("input", renderGallery);
+$("#random-wallpaper").addEventListener("click", () => {
+  const choices = Array.from(wallpaperGrid.children).filter(b => b.dataset.id !== settings.wallpaper);
+  if (choices.length) selectWallpaper(choices[Math.floor(Math.random() * choices.length)].dataset.id);
 });
 
 $("#wallpaper-file").addEventListener("change", async (event) => {
@@ -525,7 +563,9 @@ $("#wallpaper-file").addEventListener("change", async (event) => {
   if (!file) return;
   control.disabled = true;
   try {
+    const request = ++wallpaperRequest;
     const customWallpaper = await readWallpaper(file);
+    if (request !== wallpaperRequest) return;
     if (update({ customWallpaper, wallpaper: "custom", dim: 20 })) showStatus("Свои обои установлены");
   } catch (error) {
     showStatus(error.message || "Не удалось открыть изображение.", true);
@@ -611,6 +651,18 @@ const layouts = {
 $("#layout-presets").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-layout]");
   if (button && update(layouts[button.dataset.layout])) showStatus("Макет применён");
+});
+
+$("#copy-address").addEventListener("click", async () => {
+  const field = $(".connect input");
+  try {
+    await navigator.clipboard.writeText(field.value);
+    showStatus("Адрес скопирован");
+  } catch {
+    field.focus();
+    field.select();
+    showStatus("Адрес выделен для копирования");
+  }
 });
 
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));

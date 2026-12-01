@@ -1,0 +1,685 @@
+"use strict";
+
+const $ = (selector) => document.querySelector(selector);
+const root = document.documentElement;
+const controls = new Map(Array.from(document.querySelectorAll("[data-setting]"), (control) => [control.dataset.setting, control]));
+const storageKey = "sumrak.settings.v1";
+const formatName = "dusk";
+const maxLinks = 36;
+const maxWallpaperLength = 2_500_000;
+
+const brands = [
+  { id: "youtube", host: "youtube.com", color: "#ed373e", label: "YouTube", url: "https://www.youtube.com/" },
+  { id: "twitch", host: "twitch.tv", color: "#985df0", label: "Twitch", url: "https://www.twitch.tv/" },
+  { id: "yandex", host: "music.yandex.ru", color: "#c5a00c", label: "Ямузыка", url: "https://music.yandex.ru/" },
+  { id: "soundcloud", host: "soundcloud.com", color: "#f17a3e", label: "SoundCloud", url: "https://soundcloud.com/" },
+  { id: "vk", host: "vk.com", color: "#4398ed", label: "ВК", url: "https://vk.com/im" },
+  { id: "mail", host: "mail.ru", color: "#5795e0", label: "mail", url: "https://mail.ru/" },
+];
+const fonts = {
+  soft: '"Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif',
+  clean: '"Century Gothic", "Trebuchet MS", system-ui, sans-serif',
+  mono: '"SF Mono", Consolas, ui-monospace, monospace',
+  serif: 'Georgia, "Liberation Serif", serif',
+};
+const engines = {
+  google: "https://www.google.com/search?q=",
+  yandex: "https://yandex.ru/search/?text=",
+  duckduckgo: "https://duckduckgo.com/?q=",
+  brave: "https://search.brave.com/search?q=",
+  bing: "https://www.bing.com/search?q=",
+};
+const defaults = {
+  wallpaper: "graphite", customWallpaper: "", backgroundColor: "#19191b", dim: 14, blur: 0, fit: "cover",
+  showClock: true, showDate: true, clockFormat: "12", period: false, seconds: false, zone: "local",
+  dateStyle: "long", clockFont: "soft", clockWeight: "600", clockColor: "#d7d7da", clockSize: 143, clockOpacity: 90,
+  showSearch: true, engine: "google", searchHint: "", searchWidth: 470,
+  showLinks: true, linkLabels: true, newTabLinks: false, iconStyle: "glass", iconSize: 62, iconRadius: 27, glyphSize: 65, columns: 6,
+  align: "center", order: "time-search-links", vertical: -5, spacing: 24, accent: "#cbbce9",
+  links: brands.map(({ id, label, url }) => ({ id, label, url, icon: "auto" })),
+};
+
+const dialog = $("#settings");
+const dashboard = $("#dashboard");
+const search = $("#search-input");
+const linkGrid = $("#shortcut-grid");
+const linkList = $("#link-list");
+const wallpaperGrid = $("#wallpaper-grid");
+const clock = $("#clock");
+const clockValue = document.createElement("span");
+clockValue.className = "clock-value";
+const clockPeriod = document.createElement("span");
+clockPeriod.className = "period";
+clock.replaceChildren(clockValue, clockPeriod);
+const blocks = { time: $("#time-block"), search: $("#search-form"), links: linkGrid };
+const linkEditor = $("#link-editor");
+const wallpaperById = new Map(WALLPAPERS.map((wallpaper) => [wallpaper.id, wallpaper]));
+const allowedIcons = new Set(["auto", "initial", "bookmark", ...brands.map(({ id }) => id)]);
+const validImage = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const knownId = /^[a-zA-Z0-9_-]{1,60}$/;
+
+function webAddress(text) {
+  const value = typeof text === "string" ? text.trim() : "";
+  if (!value || value.length > 2048) return "";
+  try {
+    const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`;
+    const address = new URL(withScheme);
+    if (!["http:", "https:"].includes(address.protocol) || address.username || address.password) return "";
+    return address.href;
+  } catch {
+    return "";
+  }
+}
+
+function normalizeSetting(key, value, control) {
+  const fallback = defaults[key];
+  if (control.type === "checkbox") return typeof value === "boolean" ? value : fallback;
+  if (control.type === "range") {
+    return typeof value === "number" && Number.isFinite(value)
+      ? Math.min(Number(control.max), Math.max(Number(control.min), Math.round(value)))
+      : fallback;
+  }
+  if (control.type === "color") return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+  if (control instanceof HTMLSelectElement) return Array.from(control.options).some((option) => option.value === value) ? value : fallback;
+  return typeof value === "string" ? value.trim().slice(0, control.maxLength) : fallback;
+}
+
+function normalizeLinks(items) {
+  const ids = new Set();
+  return (Array.isArray(items) ? items : defaults.links).slice(0, maxLinks).flatMap((link, index) => {
+    const url = webAddress(link?.url);
+    if (!url) return [];
+    const label = typeof link.label === "string" && link.label.trim() ? link.label.trim().slice(0, 44) : new URL(url).hostname;
+    let id = typeof link.id === "string" && knownId.test(link.id) ? link.id : `link-${index}`;
+    let suffix = 0;
+    while (ids.has(id)) id = `link-${index}-${++suffix}`;
+    ids.add(id);
+    const tint = /^#[a-f0-9]{6}$/i.test(link.tint) ? link.tint : "";
+    const image = typeof link.image === "string" && link.image.length <= 110000 && /^data:image\/png;base64,[a-z0-9+/]+=*$/i.test(link.image) ? link.image : "";
+    return [{ id, label, url, tint, image, icon: allowedIcons.has(link.icon) ? link.icon : "auto" }];
+  });
+}
+
+function normalize(input) {
+  const raw = input && typeof input === "object" ? input : {};
+  const output = {};
+  for (const [key, control] of controls) output[key] = normalizeSetting(key, raw[key], control);
+  output.links = normalizeLinks(raw.links);
+  output.customWallpaper = typeof raw.customWallpaper === "string" && raw.customWallpaper.length <= maxWallpaperLength && validImage.test(raw.customWallpaper)
+    ? raw.customWallpaper : "";
+  output.wallpaper = wallpaperById.has(raw.wallpaper) || (raw.wallpaper === "custom" && output.customWallpaper)
+    ? raw.wallpaper : defaults.wallpaper;
+  return output;
+}
+
+function readSettings() {
+  try {
+    const stored = localStorage.getItem(storageKey);
+    return stored ? normalize(JSON.parse(stored)) : null;
+  } catch {
+    return null;
+  }
+}
+
+let settings = readSettings() ?? normalize(defaults);
+let statusTimer;
+let editingLink = null;
+let formatterKey;
+let timeFormatter;
+let dateFormatter;
+let lastDateText;
+let galleryKey;
+
+function showStatus(message, error = false) {
+  const status = $("#panel-status");
+  status.dataset.error = String(error);
+  status.textContent = message;
+  status.hidden = false;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { status.hidden = true; }, 4200);
+}
+
+function setState(next) {
+  const previous = settings;
+  settings = next;
+  renderControls();
+  paint(settings);
+  const needsLinks = ["newTabLinks", "linkLabels"].some((key) => previous[key] !== next[key])
+    || JSON.stringify(previous.links) !== JSON.stringify(next.links);
+  if (needsLinks) renderLinks();
+  if (previous.wallpaper !== next.wallpaper || previous.customWallpaper !== next.customWallpaper) renderGallery();
+}
+
+function commit(next) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(next));
+  } catch {
+    renderControls();
+    paint(settings);
+    showStatus("Не удалось сохранить. Проверь доступ к хранилищу браузера или выбери файл поменьше.", true);
+    return false;
+  }
+  setState(next);
+  return true;
+}
+
+function update(patch) {
+  return commit(normalize({ ...(readSettings() ?? settings), ...patch }));
+}
+
+function renderControls() {
+  for (const [key, control] of controls) {
+    const value = settings[key];
+    if (control.type === "checkbox") control.checked = value;
+    else control.value = value;
+    if (control.type === "range") renderRangeValue(control);
+  }
+  controls.get("period").disabled = settings.clockFormat === "24";
+}
+
+function renderRangeValue(control) {
+  const output = control.closest(".field").querySelector("output");
+  output.value = `${control.value}${control.dataset.unit ?? ""}`;
+}
+
+function setFormatters(current) {
+  const { zone, clockFormat, seconds, dateStyle } = current;
+  const key = `${zone}/${clockFormat}/${seconds}/${dateStyle}`;
+  if (key === formatterKey) return;
+  const timeZone = zone === "local" ? undefined : zone;
+  timeFormatter = new Intl.DateTimeFormat("en-US", {
+    hour: clockFormat === "24" ? "2-digit" : "numeric", minute: "2-digit",
+    second: seconds ? "2-digit" : undefined,
+    hourCycle: clockFormat === "24" ? "h23" : "h12", timeZone,
+  });
+  const dateFormats = {
+    long: { weekday: "long", day: "numeric", month: "long" },
+    short: { day: "numeric", month: "short" },
+    numeric: { day: "2-digit", month: "2-digit", year: "numeric" }
+  };
+  dateFormatter = new Intl.DateTimeFormat("ru-RU", { ...dateFormats[dateStyle], timeZone });
+  formatterKey = key;
+}
+
+function tick(current = settings) {
+  if (!current.showClock && !current.showDate) return;
+  setFormatters(current);
+  const now = new Date();
+  if (current.showClock) {
+    const parts = timeFormatter.formatToParts(now);
+    const time = parts.filter((part) => ["hour", "minute", "second"].includes(part.type)).map((part) => part.value).join(":");
+    if (clockValue.textContent !== time) {
+      const digits = time.split(":");
+      const contents = [document.createTextNode(digits[0])];
+      for (const digitGroup of digits.slice(1)) {
+        const separator = document.createElement("span");
+        separator.className = "clock-separator";
+        separator.textContent = ":";
+        contents.push(separator, document.createTextNode(digitGroup));
+      }
+      clockValue.replaceChildren(...contents);
+      clock.dateTime = now.toISOString();
+    }
+    const suffix = current.period ? parts.find((part) => part.type === "dayPeriod")?.value ?? "" : "";
+    clockPeriod.hidden = !suffix;
+    if (clockPeriod.textContent !== suffix) clockPeriod.textContent = suffix;
+  }
+  if (current.showDate) {
+    const date = dateFormatter.format(now);
+    if (date !== lastDateText) {
+      $("#date").textContent = date.charAt(0).toUpperCase() + date.slice(1);
+      lastDateText = date;
+    }
+  }
+}
+
+function paint(current) {
+  const background = current.wallpaper === "custom" ? current.customWallpaper : wallpaperById.get(current.wallpaper)?.image;
+  const tileWidth = Math.max(79, current.iconSize + 2);
+  const css = {
+    "--wall-color": current.backgroundColor,
+    "--wall-image": background ? `url("${background}")` : "none",
+    "--wall-fit": current.fit,
+    "--wall-dim": current.dim / 100,
+    "--wall-blur": `${current.blur}px`,
+    "--wall-scale": current.blur ? 1 + current.blur / 200 : 1,
+    "--clock-font": fonts[current.clockFont],
+    "--clock-weight": current.clockWeight,
+    "--clock-size": `${current.clockSize}px`,
+    "--clock-color": current.clockColor,
+    "--clock-opacity": current.clockOpacity / 100,
+    "--search-width": `${current.searchWidth}px`,
+    "--lift": `${current.vertical}vh`,
+    "--gap": `${current.spacing}px`,
+    "--accent": current.accent,
+    "--icon-size": `${current.iconSize}px`,
+    "--icon-radius": `${current.iconRadius}%`,
+    "--glyph-size": `${current.glyphSize}%`,
+    "--tile-width": `${tileWidth}px`,
+    "--grid-width": `${tileWidth * current.columns + (current.columns - 1) * 9}px`,
+  };
+  for (const [key, value] of Object.entries(css)) {
+    if (root.style.getPropertyValue(key) !== String(value)) root.style.setProperty(key, value);
+  }
+  dashboard.dataset.align = current.align;
+  dashboard.dataset.iconStyle = current.iconStyle;
+  if (dashboard.dataset.order !== current.order) {
+    dashboard.append(...current.order.split("-").map((key) => blocks[key]));
+    dashboard.dataset.order = current.order;
+  }
+  clock.hidden = !current.showClock;
+  clock.dataset.seconds = String(current.seconds);
+  $("#date-row").hidden = !current.showDate;
+  blocks.time.hidden = !current.showClock && !current.showDate;
+  blocks.search.hidden = !current.showSearch;
+  blocks.links.hidden = !current.showLinks || !current.links.length;
+  search.placeholder = current.searchHint;
+  tick(current);
+}
+
+function renderGallery() {
+  const key = settings.customWallpaper;
+  if (galleryKey !== key) {
+    const cards = key ? [{ id: "custom", name: "Мои обои", thumb: key }, ...WALLPAPERS] : WALLPAPERS;
+    const tpl = $("#wallpaper-card");
+    wallpaperGrid.replaceChildren(...cards.map((wallpaper) => {
+      const button = tpl.content.firstElementChild.cloneNode(true);
+      button.dataset.id = wallpaper.id;
+      button.title = wallpaper.name;
+      if (wallpaper.thumb) button.querySelector("img").src = wallpaper.thumb;
+      button.querySelector(".wallpaper-label").textContent = wallpaper.name;
+      return button;
+    }));
+    galleryKey = key;
+  }
+  for (const button of wallpaperGrid.children) button.setAttribute("aria-pressed", String(button.dataset.id === settings.wallpaper));
+}
+
+function brandFor(link) {
+  const hostname = new URL(link.url).hostname;
+  return brands.find((brand) => link.icon === "auto"
+    ? hostname === brand.host || hostname.endsWith(`.${brand.host}`) : brand.id === link.icon);
+}
+
+function drawIcon(container, link) {
+  container.replaceChildren();
+  container.style.removeProperty("--brand-color");
+  container.style.removeProperty("--icon-tint");
+  container.classList.toggle("tinted", Boolean(link.tint));
+  if (link.tint) container.style.setProperty("--icon-tint", link.tint);
+  if (link.image) {
+    const img = document.createElement("img");
+    img.alt = "";
+    img.src = link.image;
+    container.append(img);
+    return;
+  }
+  const brand = brandFor(link);
+  if (!brand && link.icon !== "bookmark") {
+    container.textContent = Array.from(link.label)[0]?.toLocaleUpperCase("ru") ?? "•";
+    return;
+  }
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  const use = document.createElementNS(ns, "use");
+  use.setAttribute("href", `#glyph-${brand?.id ?? "bookmark"}`);
+  svg.setAttribute("aria-hidden", "true");
+  svg.append(use);
+  container.replaceChildren(svg);
+  if (brand) container.style.setProperty("--brand-color", brand.color);
+}
+
+function renderLinks() {
+  const cardTpl = $("#shortcut-card");
+  const rowTpl = $("#link-list-item");
+  linkGrid.replaceChildren(...settings.links.map((link) => {
+    const card = cardTpl.content.firstElementChild.cloneNode(true);
+    card.href = link.url;
+    card.title = link.label;
+    card.setAttribute("aria-label", link.label);
+    if (settings.newTabLinks) {
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+    }
+    drawIcon(card.querySelector(".shortcut-icon"), link);
+    const label = card.querySelector(".shortcut-label");
+    label.textContent = link.label;
+    label.hidden = !settings.linkLabels;
+    return card;
+  }));
+  linkList.replaceChildren(...settings.links.map((link, index) => {
+    const row = rowTpl.content.firstElementChild.cloneNode(true);
+    row.dataset.id = link.id;
+    drawIcon(row.querySelector(".link-row-icon"), link);
+    row.querySelector("strong").textContent = link.label;
+    row.querySelector("small").textContent = new URL(link.url).hostname;
+    row.querySelector('[data-action="up"]').disabled = index === 0;
+    row.querySelector('[data-action="down"]').disabled = index === settings.links.length - 1;
+    return row;
+  }));
+  $("#add-link").disabled = settings.links.length >= maxLinks;
+}
+
+let draftImage = "";
+let iconRevision = 0;
+function previewIcon() {
+  $("#icon-tint").disabled = !$("#use-icon-tint").checked;
+  $("#clear-icon").hidden = !draftImage;
+  drawIcon($("#icon-preview"), { url: webAddress($("#link-url").value) || "https://example.com",
+    label: $("#link-title").value || "D", icon: $("#link-icon").value,
+    tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "", image: draftImage });
+}
+linkEditor.addEventListener("input", previewIcon);
+$("#link-icon").addEventListener("change", () => { iconRevision++; linkEditor.querySelector('[type="submit"]').disabled = false; draftImage = ""; previewIcon(); });
+$("#clear-icon").addEventListener("click", () => { iconRevision++; linkEditor.querySelector('[type="submit"]').disabled = false; draftImage = ""; previewIcon(); });
+$("#custom-icon-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024 || !["image/png","image/webp","image/jpeg"].includes(file.type)) {
+    showStatus("Выбери PNG, WebP или JPG размером до 8 МБ.", true);
+    return;
+  }
+  const revision = ++iconRevision;
+  const saveButton = linkEditor.querySelector('[type="submit"]');
+  saveButton.disabled = true;
+  try {
+    const bitmap = await createImageBitmap(file);
+    try {
+      if (revision !== iconRevision) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 128;
+      const scale = 128 / Math.max(bitmap.width, bitmap.height);
+      const w = bitmap.width * scale, h = bitmap.height * scale;
+      canvas.getContext("2d").drawImage(bitmap, (128-w)/2, (128-h)/2, w, h);
+      draftImage = canvas.toDataURL("image/png");
+      previewIcon();
+    } finally { bitmap.close(); }
+  } catch { if (revision === iconRevision) showStatus("Не удалось открыть значок.", true); }
+  finally { if (revision === iconRevision) saveButton.disabled = false; }
+});
+function openEditor(link) {
+  iconRevision++;
+  linkEditor.querySelector('[type="submit"]').disabled = false;
+  draftImage = link?.image || "";
+  $("#icon-tint").value = link?.tint || "#9f92aa";
+  $("#use-icon-tint").checked = Boolean(link?.tint);
+  editingLink = link?.id ?? null;
+  $("#link-title").value = link?.label ?? "";
+  $("#link-url").value = link?.url ?? "";
+  $("#link-icon").value = link?.icon ?? "auto";
+  linkEditor.hidden = false;
+  previewIcon();
+  $("#link-title").focus();
+}
+
+function closeEditor(restoreFocus = false) {
+  const previous = editingLink;
+  iconRevision++;
+  linkEditor.hidden = true;
+  editingLink = null;
+  if (!restoreFocus) return;
+  const row = previous && linkList.querySelector(`[data-id="${previous}"] [data-action="edit"]`);
+  (row || $("#add-link")).focus();
+}
+
+function restoreBonjourr(raw) {
+  const keys = Object.keys(raw).filter((key) => /^links/i.test(key) && raw[key] && typeof raw[key].url === "string");
+  if (!keys.length && !(raw.about && raw.clock && raw.backgrounds)) return null;
+  const patch = {
+    showClock: raw.time ?? settings.showClock,
+    showDate: typeof raw.hide?.date === "boolean" ? !raw.hide.date : settings.showDate,
+    clockFormat: typeof raw.clock?.ampm === "boolean" ? (raw.clock.ampm ? "12" : "24") : settings.clockFormat,
+    seconds: raw.clock?.seconds ?? settings.seconds,
+    period: raw.clock?.ampmlabel ?? settings.period,
+    showSearch: raw.searchbar?.on ?? settings.showSearch,
+    showLinks: raw.quicklinks ?? settings.showLinks,
+    linkLabels: raw.linktitles ?? settings.linkLabels,
+    columns: typeof raw.linksrow === "number" ? raw.linksrow : settings.columns,
+  };
+  if (keys.length) {
+    patch.links = keys.sort((a, b) => (Number(raw[a].order) || 0) - (Number(raw[b].order) || 0))
+      .map((key) => ({ label: raw[key].title, url: raw[key].url, icon: "auto" }));
+  }
+  return normalize({ ...settings, ...patch });
+}
+
+async function importSettings(file) {
+  try {
+    if (file.size > 16_000_000) throw new Error("Файл настроек слишком большой.");
+    const data = JSON.parse(await file.text());
+    const ownFormat = [formatName, "sumrak"].includes(data?.format) && data.version === 1 && data.settings && typeof data.settings === "object";
+    const next = ownFormat ? normalize(data.settings) : data && typeof data === "object" ? restoreBonjourr(data) : null;
+    if (!next) throw new Error("Выбери JSON из Dusk или Bonjourr.");
+    if (commit(next)) {
+      closeEditor();
+      showStatus(ownFormat ? "Настройки импортированы" : "Ярлыки и основные настройки Bonjourr перенесены");
+    }
+  } catch (error) {
+    showStatus(error instanceof SyntaxError ? "Не удалось прочитать JSON." : error.message, true);
+  }
+}
+
+function exportSettings() {
+  const file = new Blob([JSON.stringify({ format: formatName, version: 1, settings }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Dusk-settings.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+async function readWallpaper(file) {
+  if (!/^image\/(?:png|jpeg|webp|avif|bmp)$/.test(file.type) || file.size > 25_000_000) {
+    throw new Error("Выбери JPG, PNG, WebP, AVIF или BMP до 25 МБ.");
+  }
+  const source = URL.createObjectURL(file);
+  const image = new Image();
+  try {
+    image.src = source;
+    await image.decode();
+    const factor = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * factor));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * factor));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#19191b";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.87, 0.72, 0.56]) {
+      const webp = canvas.toDataURL("image/webp", quality);
+      const data = webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality);
+      if (data.length <= maxWallpaperLength && validImage.test(data)) return data;
+    }
+    throw new Error("Обои слишком большие после обработки.");
+  } finally {
+    URL.revokeObjectURL(source);
+  }
+}
+
+for (const [key, control] of controls) {
+  control.addEventListener("change", () => {
+    const value = control.type === "checkbox" ? control.checked : control.type === "range" ? control.valueAsNumber : control.value;
+    update({ [key]: value });
+  });
+  if (["range", "color"].includes(control.type)) {
+    control.addEventListener("input", () => {
+      const value = control.type === "range" ? control.valueAsNumber : control.value;
+      if (control.type === "range") renderRangeValue(control);
+      paint({ ...settings, [key]: normalizeSetting(key, value, control) });
+    });
+  }
+}
+
+wallpaperGrid.addEventListener("click", (event) => {
+  const button = event.target.closest(".wallpaper-card");
+  if (!button || button.dataset.id === settings.wallpaper) return;
+  const wallpaper = button.dataset.id;
+  update({ wallpaper, dim: wallpaperById.get(wallpaper)?.dim ?? 20 });
+});
+
+$("#wallpaper-file").addEventListener("change", async (event) => {
+  const control = event.target;
+  const file = control.files[0];
+  if (!file) return;
+  control.disabled = true;
+  try {
+    const customWallpaper = await readWallpaper(file);
+    if (update({ customWallpaper, wallpaper: "custom", dim: 20 })) showStatus("Свои обои установлены");
+  } catch (error) {
+    showStatus(error.message || "Не удалось открыть изображение.", true);
+  } finally {
+    control.value = "";
+    control.disabled = false;
+  }
+});
+
+$("#add-link").addEventListener("click", () => openEditor(null));
+$("#cancel-link").addEventListener("click", () => closeEditor(true));
+linkEditor.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const label = $("#link-title").value.trim();
+  const url = webAddress($("#link-url").value);
+  if (!label || !url) {
+    showStatus("Введи название и обычный адрес сайта.", true);
+    return;
+  }
+  const latest = readSettings() ?? settings;
+  const id = editingLink ?? (globalThis.crypto?.randomUUID?.() || `link-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+  const link = { id, label, url, icon: $("#link-icon").value, image: draftImage, tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "" };
+  const links = latest.links.slice();
+  if (editingLink) {
+    const index = links.findIndex((item) => item.id === editingLink);
+    if (index < 0) {
+      showStatus("Этот ярлык уже был удалён.", true);
+      return;
+    }
+    links[index] = link;
+  } else {
+    if (links.length >= maxLinks) {
+      showStatus(`Можно сохранить до ${maxLinks} ярлыков.`, true);
+      return;
+    }
+    links.push(link);
+  }
+  if (commit(normalize({ ...latest, links }))) closeEditor(true);
+});
+
+linkList.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const id = button.closest(".link-row").dataset.id;
+  const { action } = button.dataset;
+  const latest = readSettings() ?? settings;
+  const links = latest.links.slice();
+  const index = links.findIndex((item) => item.id === id);
+  if (index < 0) return;
+  if (action === "edit") {
+    openEditor(links[index]);
+    return;
+  }
+  if (action === "delete") {
+    links.splice(index, 1);
+  } else {
+    const destination = index + (action === "up" ? -1 : 1);
+    if (destination < 0 || destination >= links.length) return;
+    [links[index], links[destination]] = [links[destination], links[index]];
+  }
+  if (commit(normalize({ ...latest, links }))) {
+    if (action === "delete" && id === editingLink) closeEditor();
+    const moved = linkList.querySelector(`[data-id="${id}"]`);
+    const focusTarget = moved?.querySelector(`[data-action="${action}"]:enabled`) ?? moved?.querySelector('[data-action="edit"]') ?? $("#add-link");
+    focusTarget.focus();
+  }
+});
+
+blocks.search.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const query = search.value.trim();
+  if (!query) return;
+  const addressLike = /^https?:\/\//i.test(query) || /^[^\s/.]+(?:\.[^\s/.]+)+(?:[/?#][^\s]*)?$/.test(query);
+  location.assign((addressLike && webAddress(query)) || `${engines[settings.engine]}${encodeURIComponent(query)}`);
+});
+search.addEventListener("input", () => { blocks.search.dataset.filled = String(Boolean(search.value.trim())); });
+
+const layouts = {
+  classic: { align: "center", order: "time-search-links", clockSize: 143, iconSize: 62, spacing: 24, vertical: -5 },
+  compact: { align: "center", order: "time-links-search", clockSize: 96, iconSize: 48, spacing: 14, vertical: -2 },
+  side: { align: "left", order: "time-search-links", clockSize: 128, iconSize: 58, spacing: 20, vertical: 2 }
+};
+$("#layout-presets").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-layout]");
+  if (button && update(layouts[button.dataset.layout])) showStatus("Макет применён");
+});
+
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+function selectTab(active, focus = false) {
+  for (const tab of tabs) {
+    const selected = tab === active;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+  }
+  $("#settings-body").scrollTop = 0;
+  if (focus) active.focus();
+}
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener("click", () => selectTab(tab));
+  tab.addEventListener("keydown", (event) => {
+    const destinations = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1 };
+    if (!Object.hasOwn(destinations, event.key)) return;
+    event.preventDefault();
+    selectTab(tabs[destinations[event.key]], true);
+  });
+}
+
+$("#open-settings").addEventListener("click", () => {
+  renderGallery();
+  dialog.showModal();
+  dialog.querySelector('[aria-selected="true"]').focus();
+});
+$("#close-settings").addEventListener("click", () => dialog.close());
+dialog.addEventListener("cancel", (event) => {
+  if (!linkEditor.hidden) {
+    event.preventDefault();
+    closeEditor(true);
+  }
+});
+dialog.addEventListener("close", () => closeEditor());
+dialog.addEventListener("click", (event) => {
+  if (event.target !== dialog) return;
+  const bounds = dialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+});
+
+$("#settings-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (file) await importSettings(file);
+});
+$("#export-settings").addEventListener("click", exportSettings);
+$("#reset-settings").addEventListener("click", () => {
+  if (window.confirm("Сбросить обои, оформление и ярлыки до исходных?")) {
+    if (commit(normalize(defaults))) {
+      closeEditor();
+      showStatus("Исходные настройки восстановлены");
+    }
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "/" && !dialog.open && settings.showSearch && !event.target.matches("input, textarea, select, [contenteditable]")) {
+    event.preventDefault();
+    search.focus();
+  }
+});
+window.addEventListener("storage", (event) => {
+  if (event.key === storageKey || event.key === null) setState(readSettings() ?? normalize(defaults));
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+
+renderControls();
+renderLinks();
+paint(settings);
+setInterval(tick, 500);

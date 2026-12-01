@@ -13,6 +13,8 @@
   <link rel="apple-touch-icon" href="icon-180.png">
   <meta name="theme-color" content="#19191b">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dusk">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script defer src="boot.js"></script>
 </head>
 <body>
@@ -99,7 +101,10 @@
           <label class="field field-range"><span>Затемнение <output></output></span><input type="range" min="0" max="85" data-unit="%" data-setting="dim"></label>
           <label class="field field-range"><span>Размытие <output></output></span><input type="range" min="0" max="22" data-unit="px" data-setting="blur"></label>
           <label class="field">Заполнение<select data-setting="fit"><option value="cover">На весь экран</option><option value="contain">Целиком</option></select></label>
-        </div>
+        <label class="field field-range"><span>Положение по горизонтали <output></output></span><input type="range" min="0" max="100" data-unit="%" data-setting="wallX"></label>
+<label class="field field-range"><span>Положение по вертикали <output></output></span><input type="range" min="0" max="100" data-unit="%" data-setting="wallY"></label>
+<label class="field field-range"><span>Насыщенность <output></output></span><input type="range" min="0" max="200" data-unit="%" data-setting="saturation"></label>
+</div>
       </section>
 
       <section class="pane" id="pane-clock" role="tabpanel" aria-labelledby="tab-clock" hidden>
@@ -116,7 +121,14 @@
           <label class="field field-color">Цвет цифр<input type="color" data-setting="clockColor" aria-label="Цвет цифр"></label>
           <label class="field field-range"><span>Размер <output></output></span><input type="range" min="64" max="200" data-unit="px" data-setting="clockSize"></label>
           <label class="field field-range"><span>Непрозрачность <output></output></span><input type="range" min="35" max="100" data-unit="%" data-setting="clockOpacity"></label>
-        </div>
+        <label class="field field-range"><span>Размер точек <output></output></span><input type="range" min="3" max="14" data-unit="" data-setting="colonSize"></label>
+<label class="field field-range"><span>Расстояние между точками <output></output></span><input type="range" min="18" max="60" data-unit="" data-setting="colonGap"></label>
+<label class="field field-range"><span>Расстояние между цифрами <output></output></span><input type="range" min="-10" max="8" data-unit="" data-setting="clockTracking"></label>
+<label class="field field-range"><span>Размер даты <output></output></span><input type="range" min="10" max="24" data-unit="px" data-setting="dateSize"></label>
+<label class="field field-range"><span>Непрозрачность даты <output></output></span><input type="range" min="20" max="100" data-unit="%" data-setting="dateOpacity"></label>
+<label class="field field-range"><span>Отступ даты <output></output></span><input type="range" min="0" max="40" data-unit="px" data-setting="dateGap"></label>
+<label class="field switch-field">Подложка даты<input type="checkbox" data-setting="dateBadge"></label>
+</div>
       </section>
 
       <section class="pane" id="pane-links" role="tabpanel" aria-labelledby="tab-links" hidden>
@@ -127,8 +139,8 @@
         <form id="link-editor" class="link-editor" hidden>
           <label class="field">Название<input type="text" id="link-title" maxlength="44" placeholder="Почта" required></label>
           <label class="field">Адрес<input type="text" id="link-url" inputmode="url" maxlength="2048" placeholder="example.com" required></label>
-          <label class="field">Иконка<select id="link-icon"><option value="auto">По адресу сайта</option><option value="initial">Первая буква</option><option value="bookmark">Закладка</option><option value="youtube">YouTube</option><option value="twitch">Twitch</option><option value="yandex">Ямузыка</option><option value="soundcloud">SoundCloud</option><option value="vk">ВК</option><option value="mail">Почта</option></select></label>
-          <div class="icon-customizer">
+          <label class="field">Иконка<select id="link-icon"><option value="auto">По адресу сайта</option><option value="favicon">Значок сайта</option><option value="initial">Первая буква</option><option value="bookmark">Закладка</option><option value="youtube">YouTube</option><option value="twitch">Twitch</option><option value="yandex">Ямузыка</option><option value="soundcloud">SoundCloud</option><option value="vk">ВК</option><option value="mail">Почта</option></select></label>
+          <label class="field">Цвет значка<select id="link-tone"><option value="inherit">Как в общем стиле</option><option value="mono">Монохромный</option><option value="color">Оригинальный цвет</option></select></label><label class="field">Размер значка<select id="link-scale"><option value="0">Как в общих настройках</option><option value="45">Маленький · 45%</option><option value="65">Средний · 65%</option><option value="85">Крупный · 85%</option><option value="94">Максимальный · 94%</option></select></label><div class="icon-customizer">
             <span id="icon-preview" class="shortcut-icon" aria-hidden="true"></span>
             <div><label class="control-button" for="custom-icon-file">Загрузить значок</label>
             <input id="custom-icon-file" class="visually-hidden" type="file" accept="image/png,image/webp,image/jpeg">
@@ -148,7 +160,11 @@
           <label class="field field-range"><span>Скругление плиток <output></output></span><input type="range" min="0" max="50" data-unit="%" data-setting="iconRadius"></label>
           <label class="field field-range"><span>Значок внутри плитки <output></output></span><input type="range" min="35" max="94" data-unit="%" data-setting="glyphSize"></label>
           <label class="field field-range"><span>Ярлыков в ряду <output></output></span><input type="range" min="2" max="10" data-setting="columns"></label>
-        </div>
+        <label class="field field-range"><span>Расстояние между ярлыками <output></output></span><input type="range" min="0" max="32" data-unit="px" data-setting="linkGap"></label>
+<label class="field field-range"><span>Размер подписей <output></output></span><input type="range" min="10" max="20" data-unit="px" data-setting="labelSize"></label>
+<label class="field field-range"><span>Плотность стекла <output></output></span><input type="range" min="0" max="80" data-unit="%" data-setting="glassOpacity"></label>
+<label class="field field-range"><span>Размытие стекла <output></output></span><input type="range" min="0" max="40" data-unit="px" data-setting="glassBlur"></label>
+</div>
       </section>
 
       <section class="pane" id="pane-search" role="tabpanel" aria-labelledby="tab-search" hidden>
@@ -157,7 +173,10 @@
           <label class="field">Поисковик<select data-setting="engine"><option value="google">Google</option><option value="yandex">Яндекс</option><option value="duckduckgo">DuckDuckGo</option><option value="brave">Brave Search</option><option value="bing">Bing</option></select></label>
           <label class="field field-stack">Подсказка в строке<input type="text" data-setting="searchHint" maxlength="84" placeholder="Оставь пустым для чистой строки"></label>
           <label class="field field-range"><span>Ширина строки <output></output></span><input type="range" min="260" max="700" data-unit="px" data-setting="searchWidth"></label>
-        </div>
+        <label class="field field-range"><span>Высота строки <output></output></span><input type="range" min="38" max="72" data-unit="px" data-setting="searchHeight"></label>
+<label class="field field-range"><span>Скругление строки <output></output></span><input type="range" min="0" max="36" data-unit="px" data-setting="searchRadius"></label>
+<label class="field switch-field">Результаты в новой вкладке<input type="checkbox" data-setting="searchNewTab"></label>
+</div>
       </section>
 
       <section class="pane" id="pane-layout" role="tabpanel" aria-labelledby="tab-layout" hidden>
@@ -172,14 +191,15 @@
           <label class="field field-color">Цвет акцента<input type="color" data-setting="accent" aria-label="Цвет акцента"></label>
           <label class="field field-range"><span>Смещение по высоте <output></output></span><input type="range" min="-24" max="24" data-unit="%" data-setting="vertical"></label>
           <label class="field field-range"><span>Расстояние между блоками <output></output></span><input type="range" min="8" max="58" data-unit="px" data-setting="spacing"></label>
-        </div>
-        <details class="connect"><summary>Подключить другой браузер</summary>
+        <label class="field switch-field">Уменьшить движение<input type="checkbox" data-setting="reduceMotion"></label>
+</div>
+        <details class="connect"><summary>Установка и другие устройства</summary><p>На iPhone открой Dusk в Safari → «Поделиться» → «На экран “Домой”». Включи «Открывать как веб-приложение», если этот пункт доступен, и нажми «Добавить».</p>
           <p>Адрес стартовой страницы</p>
           <input readonly aria-label="Адрес Dusk" value="https://mapkee.github.io/dusk-new-tab/">
           <button type="button" class="control-button" id="copy-address">Скопировать адрес</button>
           <p>В Safari на iPhone установи <a href="https://apps.apple.com/app/id6481118559" target="_blank" rel="noopener noreferrer">Homepage for Safari</a>, укажи этот адрес и включи расширение. В настройках Safari выбери Homepage для новых вкладок.</p>
           <p>На Mac укажи адрес в Safari → Настройки → Основные и выбери домашнюю страницу для новых вкладок.</p>
-          <a href="https://github.com/mapkee/dusk-new-tab/releases/latest" target="_blank" rel="noopener noreferrer">Сборки для компьютера</a>
+
         </details>
       </section>
     </div>

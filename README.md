@@ -21,9 +21,9 @@
 
 ## Установка
 
-**Brave, Chrome и Edge.** Распакуй [Dusk-Chromium.zip](https://github.com/mapkee/dusk-new-tab/releases/latest/download/Dusk-Chromium.zip) в постоянную папку. Открой `brave://extensions`, `chrome://extensions` или `edge://extensions`. Включи режим разработчика и выбери «Загрузить распакованное расширение». Укажи папку с `manifest.json`.
+**Brave, Chrome и Edge.** Распакуй [Dusk-Chromium.zip](https://raw.githubusercontent.com/mapkee/dusk-new-tab/v1.2.0/downloads/v1.2.0/Dusk-Chromium.zip) в постоянную папку. Открой `brave://extensions`, `chrome://extensions` или `edge://extensions`. Включи режим разработчика и выбери «Загрузить распакованное расширение». Укажи папку с `manifest.json`.
 
-**Firefox для компьютера, 142 и новее.** Скачай [Dusk-Firefox.zip](https://github.com/mapkee/dusk-new-tab/releases/latest/download/Dusk-Firefox.zip). В `about:debugging#/runtime/this-firefox` нажми «Загрузить временное дополнение» и выбери ZIP. Этот способ работает до перезапуска Firefox. Для постоянной установки нужна подпись Mozilla.
+**Firefox для компьютера, 142 и новее.** Скачай [Dusk-Firefox.zip](https://raw.githubusercontent.com/mapkee/dusk-new-tab/v1.2.0/downloads/v1.2.0/Dusk-Firefox.zip). В `about:debugging#/runtime/this-firefox` нажми «Загрузить временное дополнение» и выбери ZIP. Этот способ работает до перезапуска Firefox. Для постоянной установки нужна подпись Mozilla.
 
 **iPhone.** Открой [Dusk в Safari](https://mapkee.github.io/dusk-new-tab/). Нажми «Поделиться» → «На экран “Домой”» → «Добавить». Если появляется переключатель «Открывать как веб‑приложение», включи его. Значок запускает Dusk в отдельном окне. После первой полной загрузки часы, обои и настройки доступны офлайн. Для перехода на сайт или поиска нужен интернет.
 

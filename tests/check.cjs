@@ -39,14 +39,14 @@ async function check(browserType, options, name, mobile) {
   await page.locator('#tab-clock').click();
   for (const seconds of [false,true]) {
     await page.locator('[data-setting="seconds"]').setChecked(seconds);
-    assert.equal(await page.locator('.clock-separator').count(),seconds?2:1);
+    assert.equal(await page.locator('#clock .clock-separator').count(),seconds?2:1);
     const sizes=[];
     for (const n of [64,96,128,168,200]) {
       await page.locator('[data-setting="clockSize"]').evaluate((el,n)=>{ el.value=n; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); },n);
       sizes.push(await page.locator('#clock').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)));
     }
     assert.ok(sizes.every((x,i)=>i===0||x>sizes[i-1]),JSON.stringify(sizes));
-    const dots=await page.locator('.clock-separator').first().evaluate(el=>{
+    const dots=await page.locator('#clock .clock-separator').first().evaluate(el=>{
       const a=getComputedStyle(el,'::before'), b=getComputedStyle(el,'::after');
       return {a:parseFloat(a.width),b:parseFloat(b.width),top:parseFloat(a.top),bottom:parseFloat(b.top)};
     });
@@ -119,6 +119,7 @@ async function check(browserType, options, name, mobile) {
   assert.equal(await page.locator('.shortcut-card').count(),6);
   const second=await context.newPage();
   await second.goto(`${base}/dist/mobile/`);
+  await page.locator('#pane-links .appearance-tuning summary').click();
   await page.locator('[data-setting="linkLabels"]').uncheck();
   await second.waitForFunction(()=>Array.from(document.querySelectorAll('.shortcut-label')).every(el=>el.hidden));
   await second.close();

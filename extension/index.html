@@ -88,8 +88,7 @@
         <label class="visually-hidden" for="wallpaper-search">Поиск обоев</label>
         <input id="wallpaper-search" type="search" placeholder="Найти обои по названию">
         <p id="gallery-empty" hidden>Обои с таким названием не найдены.</p>
-        <div id="wallpaper-grid" class="wallpaper-grid" aria-label="Обои"></div>
-        <div class="fields wallpaper-fields">
+<details class="appearance-tuning"><summary>Настроить фон<small>Затемнение, размытие, цвет и положение</small></summary><div class="fields wallpaper-fields">
           <label class="field field-color">Цвет фона<input type="color" data-setting="backgroundColor" aria-label="Цвет фона"></label>
           <label class="field field-range"><span>Затемнение <output></output></span><input type="range" min="0" max="85" data-unit="%" data-setting="dim"></label>
           <label class="field field-range"><span>Размытие <output></output></span><input type="range" min="0" max="22" data-unit="px" data-setting="blur"></label>
@@ -97,11 +96,13 @@
         <label class="field field-range"><span>Положение по горизонтали <output></output></span><input type="range" min="0" max="100" data-unit="%" data-setting="wallX"></label>
 <label class="field field-range"><span>Положение по вертикали <output></output></span><input type="range" min="0" max="100" data-unit="%" data-setting="wallY"></label>
 <label class="field field-range"><span>Насыщенность <output></output></span><input type="range" min="0" max="200" data-unit="%" data-setting="saturation"></label>
-</div>
+</div></details>
+        <div id="wallpaper-grid" class="wallpaper-grid" aria-label="Обои"></div>
+
       </section>
 
       <section class="pane" id="pane-clock" role="tabpanel" aria-labelledby="tab-clock" hidden>
-        <div class="fields">
+        <div class="clock-preview-card"><span class="preview-caption">Предпросмотр часов</span><div class="clock-demo" id="clock-preview" aria-hidden="true"></div></div><div class="fields">
           <label class="field switch-field">Показывать часы<input type="checkbox" data-setting="showClock"></label>
           <label class="field switch-field">Показывать дату<input type="checkbox" data-setting="showDate"></label>
           <label class="field">Формат<select data-setting="clockFormat"><option value="12">12 часов</option><option value="24">24 часа</option></select></label>
@@ -121,6 +122,9 @@
 <label class="field field-range"><span>Непрозрачность даты <output></output></span><input type="range" min="20" max="100" data-unit="%" data-setting="dateOpacity"></label>
 <label class="field field-range"><span>Отступ даты <output></output></span><input type="range" min="0" max="40" data-unit="px" data-setting="dateGap"></label>
 <label class="field switch-field">Подложка даты<input type="checkbox" data-setting="dateBadge"></label>
+<label class="field field-color">Цвет даты<input type="color" data-setting="dateColor" aria-label="Цвет даты"></label>
+<label class="field field-range"><span>Тень цифр <output></output></span><input type="range" min="0" max="100" data-unit="%" data-setting="clockShadow"></label>
+<label class="field switch-field">Значок календаря<input type="checkbox" data-setting="dateIcon"></label>
 </div>
       </section>
 
@@ -129,22 +133,7 @@
           <h2>Быстрые ссылки</h2>
           <button type="button" class="control-button" id="add-link"><svg aria-hidden="true"><use href="#glyph-plus"/></svg> Добавить</button>
         </div>
-        <form id="link-editor" class="link-editor" hidden>
-          <label class="field">Название<input type="text" id="link-title" maxlength="44" placeholder="Почта" required></label>
-          <label class="field">Адрес<input type="text" id="link-url" inputmode="url" maxlength="2048" placeholder="example.com" required></label>
-          <label class="field">Иконка<select id="link-icon"><option value="auto">По адресу сайта</option><option value="favicon">Значок сайта</option><option value="initial">Первая буква</option><option value="bookmark">Закладка</option><option value="youtube">YouTube</option><option value="twitch">Twitch</option><option value="yandex">Ямузыка</option><option value="soundcloud">SoundCloud</option><option value="vk">ВК</option><option value="mail">Почта</option></select></label>
-          <label class="field">Цвет значка<select id="link-tone"><option value="inherit">Как в общем стиле</option><option value="mono">Монохромный</option><option value="color">Оригинальный цвет</option></select></label><label class="field">Размер значка<select id="link-scale"><option value="0">Как в общих настройках</option><option value="45">Маленький · 45%</option><option value="65">Средний · 65%</option><option value="85">Крупный · 85%</option><option value="94">Максимальный · 94%</option></select></label><div class="icon-customizer">
-            <span id="icon-preview" class="shortcut-icon" aria-hidden="true"></span>
-            <div><label class="control-button" for="custom-icon-file">Загрузить значок</label>
-            <input id="custom-icon-file" class="visually-hidden" type="file" accept="image/png,image/webp,image/jpeg">
-            <button type="button" class="control-button" id="clear-icon">Убрать картинку</button></div>
-          </div>
-          <label class="field switch-field">Свой оттенок плитки<input type="checkbox" id="use-icon-tint"></label>
-          <label class="field field-color">Оттенок<input type="color" id="icon-tint" value="#9f92aa"></label>
-          <div class="editor-actions"><button type="button" class="control-button" id="cancel-link">Отмена</button><button type="submit" class="control-button primary">Сохранить</button></div>
-        </form>
-        <ul class="link-list" id="link-list"></ul>
-        <div class="fields">
+<details class="appearance-tuning"><summary>Оформление ярлыков<small>Цвета, размеры, подписи, рамки и тени</small></summary><div class="fields">
           <label class="field switch-field">Показывать ярлыки<input type="checkbox" data-setting="showLinks"></label>
           <label class="field switch-field">Подписи под ярлыками<input type="checkbox" data-setting="linkLabels"></label>
           <label class="field switch-field">Открывать в новой вкладке<input type="checkbox" data-setting="newTabLinks"></label>
@@ -157,7 +146,32 @@
 <label class="field field-range"><span>Размер подписей <output></output></span><input type="range" min="10" max="20" data-unit="px" data-setting="labelSize"></label>
 <label class="field field-range"><span>Плотность стекла <output></output></span><input type="range" min="0" max="80" data-unit="%" data-setting="glassOpacity"></label>
 <label class="field field-range"><span>Размытие стекла <output></output></span><input type="range" min="0" max="40" data-unit="px" data-setting="glassBlur"></label>
-</div>
+<label class="field field-color">Цвет значков<input type="color" data-setting="glyphColor" aria-label="Цвет значков"></label>
+<label class="field field-color">Цвет подписей<input type="color" data-setting="labelColor" aria-label="Цвет подписей"></label>
+<label class="field field-range"><span>Непрозрачность подписей <output></output></span><input type="range" min="0" max="100" data-unit="%" data-setting="labelOpacity"></label>
+<label class="field field-range"><span>Видимость рамки <output></output></span><input type="range" min="0" max="100" data-unit="%" data-setting="tileBorder"></label>
+<label class="field field-range"><span>Тень плиток <output></output></span><input type="range" min="0" max="100" data-unit="%" data-setting="tileShadow"></label>
+</div></details>
+        <form id="link-editor" class="link-editor" hidden>
+          <label class="field">Название<input type="text" id="link-title" maxlength="44" placeholder="Почта" required></label>
+          <label class="field">Адрес<input type="text" id="link-url" inputmode="url" maxlength="2048" placeholder="example.com" required></label>
+          <label class="field">Иконка<select id="link-icon"><option value="auto">По адресу сайта</option><option value="favicon">Значок сайта</option><option value="initial">Первая буква</option><option value="bookmark">Закладка</option><option value="youtube">YouTube</option><option value="twitch">Twitch</option><option value="yandex">Ямузыка</option><option value="soundcloud">SoundCloud</option><option value="vk">ВК</option><option value="mail">Почта</option></select></label>
+          <label class="field">Цвет значка<select id="link-tone"><option value="inherit">Как в общем стиле</option><option value="mono">Монохромный</option><option value="color">Оригинальный цвет</option></select></label><label class="field">Размер значка<select id="link-scale"><option value="0">Как в общих настройках</option><option value="45">Маленький · 45%</option><option value="65">Средний · 65%</option><option value="85">Крупный · 85%</option><option value="94">Максимальный · 94%</option></select></label><div class="icon-customizer">
+            <span id="icon-preview" class="shortcut-icon" aria-hidden="true"></span>
+            <div><label class="control-button" for="custom-icon-file">Загрузить значок</label>
+            <input id="custom-icon-file" class="visually-hidden" type="file" accept="image/png,image/webp,image/jpeg">
+            <button type="button" class="control-button" id="clear-icon">Убрать картинку</button></div>
+          </div>
+          <label class="field switch-field">Свой оттенок плитки<input type="checkbox" id="use-icon-tint"></label>
+          <label class="field field-color">Оттенок плитки<input type="color" id="icon-tint" value="#9f92aa"></label>
+<label class="field switch-field">Свой цвет знака и буквы<input type="checkbox" id="use-icon-ink"></label>
+<label class="field field-color">Цвет знака<input type="color" id="icon-ink" value="#e0dee6"></label>
+<label class="field">Скругление этой плитки<select id="link-radius"><option value="-1">Общее</option><option value="0">Квадрат</option><option value="15">15%</option><option value="27">27%</option><option value="40">40%</option><option value="50">Круг</option></select></label>
+<label class="field">Непрозрачность значка<select id="link-opacity"><option value="100">100%</option><option value="85">85%</option><option value="65">65%</option><option value="45">45%</option></select></label>
+          <div class="editor-actions"><button type="button" class="control-button" id="cancel-link">Отмена</button><button type="submit" class="control-button primary">Сохранить</button></div>
+        </form>
+        <ul class="link-list" id="link-list"></ul>
+
       </section>
 
       <section class="pane" id="pane-search" role="tabpanel" aria-labelledby="tab-search" hidden>
@@ -169,6 +183,9 @@
         <label class="field field-range"><span>Высота строки <output></output></span><input type="range" min="38" max="72" data-unit="px" data-setting="searchHeight"></label>
 <label class="field field-range"><span>Скругление строки <output></output></span><input type="range" min="0" max="36" data-unit="px" data-setting="searchRadius"></label>
 <label class="field switch-field">Результаты в новой вкладке<input type="checkbox" data-setting="searchNewTab"></label>
+<label class="field field-color">Цвет текста поиска<input type="color" data-setting="searchColor" aria-label="Цвет текста поиска"></label>
+<label class="field field-range"><span>Плотность фона поиска <output></output></span><input type="range" min="0" max="100" data-unit="%" data-setting="searchOpacity"></label>
+<label class="field field-range"><span>Размер текста поиска <output></output></span><input type="range" min="16" max="24" data-unit="px" data-setting="searchFontSize"></label>
 </div>
       </section>
 
@@ -185,6 +202,9 @@
           <label class="field field-range"><span>Смещение по высоте <output></output></span><input type="range" min="-24" max="24" data-unit="%" data-setting="vertical"></label>
           <label class="field field-range"><span>Расстояние между блоками <output></output></span><input type="range" min="8" max="58" data-unit="px" data-setting="spacing"></label>
         <label class="field switch-field">Уменьшить движение<input type="checkbox" data-setting="reduceMotion"></label>
+<label class="field field-range"><span>Смещение по горизонтали <output></output></span><input type="range" min="-15" max="15" data-unit="%" data-setting="horizontal"></label>
+<label class="field switch-field">Кнопка добавления сайта<input type="checkbox" data-setting="showQuickAdd"></label>
+<label class="field">Колонки на телефоне<select data-setting="mobileColumns"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
 </div>
         <details class="connect"><summary>Установка и другие устройства</summary><p>На iPhone открой Dusk в Safari → «Поделиться» → «На экран “Домой”». Включи «Открывать как веб-приложение», если этот пункт доступен, и нажми «Добавить».</p>
           <p>Адрес стартовой страницы</p>

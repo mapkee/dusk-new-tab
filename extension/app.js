@@ -43,6 +43,10 @@ const defaults = {
   showSearch: true, engine: "google", searchHint: "", searchWidth: 470,
   showLinks: true, linkLabels: true, newTabLinks: false, iconStyle: "glass", iconSize: 62, iconRadius: 27, glyphSize: 65, columns: 6,
   align: "center", order: "time-search-links", vertical: -5, spacing: 24, accent: "#cbbce9",
+  dateColor: "#e0dfe4", clockShadow: 40, dateIcon: true,
+  glyphColor: "#e0dee6", labelColor: "#e6e5e9", labelOpacity: 100, tileBorder: 32, tileShadow: 35,
+  searchColor: "#eeedf0", searchOpacity: 12, searchFontSize: 16,
+  horizontal: 0, mobileColumns: "3", showQuickAdd: true,
   wallX: 50, wallY: 50, saturation: 100,
   colonSize: 7, colonGap: 38, clockTracking: -5, dateSize: 13, dateOpacity: 90, dateGap: 13, dateBadge: true,
   linkGap: 9, labelSize: 12, glassOpacity: 12, glassBlur: 14,
@@ -109,7 +113,10 @@ function normalizeLinks(items) {
     const image = typeof link.image === "string" && link.image.length <= 110000 && /^data:image\/png;base64,[a-z0-9+/]+=*$/i.test(link.image) ? link.image : "";
     const tone = ['inherit', 'mono', 'color'].includes(link.tone) ? link.tone : 'inherit';
     const scale = [45, 65, 85, 94].includes(link.scale) ? link.scale : 0;
-    return [{ id, label, url, tint, image, tone, scale, icon: allowedIcons.has(link.icon) ? link.icon : "auto" }];
+    const ink = /^#[a-f0-9]{6}$/i.test(link.ink) ? link.ink : "";
+    const radius = [-1,0,15,27,40,50].includes(link.radius) ? link.radius : -1;
+    const opacity = [45,65,85,100].includes(link.opacity) ? link.opacity : 100;
+    return [{ id, label, url, tint, image, tone, scale, ink, radius, opacity, icon: allowedIcons.has(link.icon) ? link.icon : "auto" }];
   });
 }
 
@@ -254,6 +261,11 @@ function paint(current) {
   const background = current.wallpaper === "custom" ? current.customWallpaper : wallpaperById.get(current.wallpaper)?.image;
   const tileWidth = Math.max(79, current.iconSize + 2);
   const css = {
+    "--date-color": current.dateColor, "--clock-shadow": current.clockShadow / 100,
+    "--glyph-color": current.glyphColor, "--label-color": current.labelColor, "--label-opacity": current.labelOpacity / 100,
+    "--tile-border": current.tileBorder / 100, "--tile-shadow": current.tileShadow / 100,
+    "--search-color": current.searchColor, "--search-opacity": current.searchOpacity / 100, "--search-font-size": `${current.searchFontSize}px`,
+    "--horizontal": `${current.horizontal}vw`, "--mobile-columns": current.mobileColumns,
     "--wall-position": `${current.wallX}% ${current.wallY}%`,
     "--wall-saturation": current.saturation / 100,
     "--colon-size": `${current.colonSize / 100}em`,
@@ -286,12 +298,16 @@ function paint(current) {
     "--icon-size": `${current.iconSize}px`,
     "--icon-radius": `${current.iconRadius}%`,
     "--glyph-size": `${current.glyphSize}%`,
+    "--glyph-scale": current.glyphSize / 65,
     "--tile-width": `${tileWidth}px`,
     "--grid-width": `${tileWidth * current.columns + (current.columns - 1) * current.linkGap}px`,
   };
   for (const [key, value] of Object.entries(css)) {
     if (root.style.getPropertyValue(key) !== String(value)) root.style.setProperty(key, value);
   }
+  root.dataset.quickAdd = String(current.showQuickAdd);
+  root.dataset.mobileColumns = current.mobileColumns;
+  $("#date-row svg").style.display = current.dateIcon ? "" : "none";
   root.dataset.motion = current.reduceMotion ? "reduced" : "full";
   $("#date-row").dataset.badge = String(current.dateBadge);
   dashboard.dataset.align = current.align;
@@ -305,9 +321,11 @@ function paint(current) {
   $("#date-row").hidden = !current.showDate;
   blocks.time.hidden = !current.showClock && !current.showDate;
   blocks.search.hidden = !current.showSearch;
-  blocks.links.hidden = !current.showLinks || !current.links.length;
+  blocks.links.hidden = !current.showLinks;
   search.placeholder = current.searchHint;
   tick(current);
+  const preview = $("#clock-preview");
+  if (preview) { preview.replaceChildren(clockValue.cloneNode(true), clockPeriod.cloneNode(true)); }
 }
 
 function renderGallery() {
@@ -348,6 +366,30 @@ function brandFor(link) {
     ? hostname === brand.host || hostname.endsWith(`.${brand.host}`) : brand.id === link.icon);
 }
 
+function inkFilter(ink = '') {
+  const id = `dusk-ink-${ink ? ink.slice(1).toLowerCase() : 'default'}`;
+  if (!document.getElementById(id)) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const filter = document.createElementNS(ns, 'filter');
+    filter.id = id;
+    filter.setAttribute('color-interpolation-filters', 'sRGB');
+    const luminance = document.createElementNS(ns, 'feColorMatrix');
+    luminance.setAttribute('type', 'saturate'); luminance.setAttribute('values', '0'); luminance.setAttribute('result', 'gray');
+    const flood = document.createElementNS(ns, 'feFlood');
+    flood.setAttribute('result', 'ink');
+    if (ink) flood.setAttribute('flood-color', ink);
+    else flood.style.floodColor = 'var(--glyph-color, #e0dee6)';
+    const blend = document.createElementNS(ns, 'feBlend');
+    blend.setAttribute('in', 'gray'); blend.setAttribute('in2', 'ink'); blend.setAttribute('mode', 'multiply'); blend.setAttribute('result', 'colored');
+    const composite = document.createElementNS(ns, 'feComposite');
+    composite.setAttribute('in', 'colored');
+    composite.setAttribute('in2', 'SourceAlpha'); composite.setAttribute('operator', 'in');
+    filter.append(luminance, flood, blend, composite);
+    document.querySelector('.sprite').append(filter);
+  }
+  return `url("#${id}")`;
+}
+inkFilter();
 function drawIcon(container, link) {
   const revision = (container.iconRevision || 0) + 1;
   container.iconRevision = revision;
@@ -355,6 +397,14 @@ function drawIcon(container, link) {
   container.style.removeProperty("--brand-color");
   container.style.removeProperty("--icon-tint");
   container.style.removeProperty("--glyph-size");
+  container.style.removeProperty("--glyph-scale");
+  if (link.scale) container.style.setProperty("--glyph-scale", link.scale / 65);
+  container.style.removeProperty("--glyph-color");
+  container.style.removeProperty("--icon-radius");
+  if (link.ink) container.style.setProperty("--glyph-color", link.ink);
+  if (link.radius >= 0) container.style.setProperty("--icon-radius", `${link.radius}%`);
+  container.dataset.customInk = String(Boolean(link.ink));
+  container.style.setProperty("--glyph-opacity", (link.opacity ?? 100) / 100);
   if (link.scale) container.style.setProperty("--glyph-size", `${link.scale}%`);
   container.dataset.tone = link.tone || 'inherit';
   container.classList.toggle("tinted", Boolean(link.tint));
@@ -362,18 +412,23 @@ function drawIcon(container, link) {
   if (link.image) {
     const img = document.createElement("img");
     img.alt = "";
+    if (link.ink) img.style.filter = inkFilter(link.ink);
     img.src = link.image;
     container.append(img);
     return;
   }
   const brand = brandFor(link);
   if (!brand && link.icon !== "bookmark") {
-    container.textContent = Array.from(link.label)[0]?.toLocaleUpperCase("ru") ?? "•";
+    const monogram = document.createElement('span');
+    monogram.className = 'monogram';
+    monogram.textContent = Array.from(link.label)[0]?.toLocaleUpperCase("ru") ?? "•";
+    container.replaceChildren(monogram);
     const hue = Array.from(new URL(link.url).hostname).reduce((n,c)=>(n*31+c.charCodeAt(0))%360,0);
     container.style.setProperty('--brand-color', `hsl(${hue} 48% 48%)`);
     if (link.icon === 'auto' || link.icon === 'favicon') {
       const img = document.createElement('img');
       img.className = 'site-icon'; img.alt = ''; img.referrerPolicy = 'no-referrer';
+      if (link.ink) img.style.filter = inkFilter(link.ink);
       img.hidden = true;
       img.addEventListener('load', () => {
         if (container.iconRevision === revision) { img.hidden = false; container.replaceChildren(img); }
@@ -413,6 +468,10 @@ function renderLinks() {
     label.hidden = !settings.linkLabels;
     return card;
   }));
+  const add = document.createElement("button");
+  add.type = "button"; add.className = "quick-add"; add.textContent = "+ Добавить сайт";
+  add.addEventListener("click", () => { dialog.showModal(); selectTab($("#tab-links")); openEditor(null); });
+  if (settings.links.length < maxLinks) linkGrid.append(add);
   linkList.replaceChildren(...settings.links.map((link, index) => {
     const row = document.importNode(rowTpl.content.firstElementChild, true);
     row.dataset.id = link.id;
@@ -431,11 +490,13 @@ let iconRevision = 0;
 function previewIcon() {
   $("#icon-tint").disabled = !$("#use-icon-tint").checked;
   $("#clear-icon").hidden = !draftImage;
+  $("#icon-ink").disabled = !$("#use-icon-ink").checked;
   const address = webAddress($("#link-url").value);
   drawIcon($("#icon-preview"), { url: address || "https://example.com",
     label: $("#link-title").value || "D", icon: address ? $("#link-icon").value : "initial",
     tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "", image: draftImage,
-    tone: $("#link-tone").value, scale: Number($("#link-scale").value) });
+    tone: $("#link-tone").value, scale: Number($("#link-scale").value),
+    ink: $("#use-icon-ink").checked ? $("#icon-ink").value : "", radius: Number($("#link-radius").value), opacity: Number($("#link-opacity").value) });
 }
 linkEditor.addEventListener("input", previewIcon);
 $("#link-icon").addEventListener("change", () => { iconRevision++; linkEditor.querySelector('[type="submit"]').disabled = false; draftImage = ""; previewIcon(); });
@@ -452,17 +513,20 @@ $("#custom-icon-file").addEventListener("change", async (event) => {
   const saveButton = linkEditor.querySelector('[type="submit"]');
   saveButton.disabled = true;
   try {
-    const bitmap = await createImageBitmap(file);
+    const source = URL.createObjectURL(file);
+    const bitmap = new Image();
+    bitmap.src = source;
     try {
+      await bitmap.decode();
       if (revision !== iconRevision) return;
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 128;
-      const scale = 128 / Math.max(bitmap.width, bitmap.height);
-      const w = bitmap.width * scale, h = bitmap.height * scale;
+      const scale = 128 / Math.max(bitmap.naturalWidth, bitmap.naturalHeight);
+      const w = bitmap.naturalWidth * scale, h = bitmap.naturalHeight * scale;
       canvas.getContext("2d").drawImage(bitmap, (128-w)/2, (128-h)/2, w, h);
       draftImage = canvas.toDataURL("image/png");
       previewIcon();
-    } finally { bitmap.close(); }
+    } finally { URL.revokeObjectURL(source); }
   } catch { if (revision === iconRevision) showStatus("Не удалось открыть значок.", true); }
   finally { if (revision === iconRevision) saveButton.disabled = false; }
 });
@@ -476,6 +540,10 @@ function openEditor(link) {
   $("#link-title").value = link?.label ?? "";
   $("#link-url").value = link?.url ?? "";
   $("#link-icon").value = link?.icon ?? "auto";
+  $("#use-icon-ink").checked = Boolean(link?.ink);
+  $("#icon-ink").value = link?.ink || "#e0dee6";
+  $("#link-radius").value = link?.radius ?? -1;
+  $("#link-opacity").value = link?.opacity ?? 100;
   $("#link-tone").value = link?.tone ?? "inherit";
   $("#link-scale").value = link?.scale ?? 0;
   linkEditor.hidden = false;
@@ -653,7 +721,7 @@ linkEditor.addEventListener("submit", (event) => {
   }
   const latest = readSettings() ?? settings;
   const id = editingLink ?? (globalThis.crypto?.randomUUID?.() || `link-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
-  const link = { id, label, url, icon: $("#link-icon").value, image: draftImage, tone: $("#link-tone").value, scale: Number($("#link-scale").value), tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "" };
+  const link = { id, label, url, ink: $("#use-icon-ink").checked ? $("#icon-ink").value : "", radius: Number($("#link-radius").value), opacity: Number($("#link-opacity").value), icon: $("#link-icon").value, image: draftImage, tone: $("#link-tone").value, scale: Number($("#link-scale").value), tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "" };
   const links = latest.links.slice();
   if (editingLink) {
     const index = links.findIndex((item) => item.id === editingLink);
@@ -716,6 +784,19 @@ const layouts = {
   compact: { align: "center", order: "time-links-search", clockSize: 96, iconSize: 48, spacing: 14, vertical: -2 },
   side: { align: "left", order: "time-search-links", clockSize: 128, iconSize: 58, spacing: 20, vertical: 2 }
 };
+const appearances = {
+  smoke: { iconStyle: 'glass', glyphColor: '#e0dee6', labelColor: '#e6e5e9', glassOpacity: 12, glassBlur: 14, iconRadius: 27, tileBorder: 32, tileShadow: 35 },
+  color: { iconStyle: 'color', glyphColor: '#ffffff', labelColor: '#ffffff', glassOpacity: 20, iconRadius: 30, tileBorder: 18, tileShadow: 25 },
+  minimal: { iconStyle: 'bare', glyphColor: '#e8e4ed', labelColor: '#d8d1df', iconRadius: 15, tileBorder: 0, tileShadow: 0 }
+};
+const appearanceButtons = document.createElement('div');
+appearanceButtons.className = 'style-presets';
+appearanceButtons.innerHTML = '<button type="button" class="control-button" data-appearance="smoke">Дымчатые</button><button type="button" class="control-button" data-appearance="color">Цветные</button><button type="button" class="control-button" data-appearance="minimal">Чистые</button>';
+$('#pane-links .appearance-tuning .fields').before(appearanceButtons);
+appearanceButtons.addEventListener('click', event => {
+  const button = event.target.closest('[data-appearance]');
+  if (button && update(appearances[button.dataset.appearance])) showStatus('Стиль ярлыков применён');
+});
 $("#layout-presets").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-layout]");
   if (button && update(layouts[button.dataset.layout])) showStatus("Макет применён");

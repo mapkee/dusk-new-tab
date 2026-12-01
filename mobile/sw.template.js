@@ -17,6 +17,8 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const key = event.request.mode === 'navigate' ? './index.html' : event.request;
-    return (await cache.match(key)) || fetch(event.request);
+    const cached = await cache.match(key);
+    if (cached) return cached;
+    return fetch(event.request);
   })());
 });

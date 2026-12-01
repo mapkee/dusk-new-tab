@@ -29,6 +29,13 @@ const engines = {
   brave: "https://search.brave.com/search?q=",
   bing: "https://www.bing.com/search?q=",
 };
+if (Intl.supportedValuesOf) {
+  const zones = document.querySelector('[data-setting="zone"]');
+  const known = new Set(Array.from(zones.options, o => o.value));
+  for (const zone of Intl.supportedValuesOf("timeZone")) {
+    if (!known.has(zone)) zones.add(new Option(zone.replaceAll("_", " "), zone));
+  }
+}
 const defaults = {
   wallpaper: "graphite", customWallpaper: "", backgroundColor: "#19191b", dim: 14, blur: 0, fit: "cover",
   showClock: true, showDate: true, clockFormat: "12", period: false, seconds: false, zone: "local",
@@ -36,6 +43,10 @@ const defaults = {
   showSearch: true, engine: "google", searchHint: "", searchWidth: 470,
   showLinks: true, linkLabels: true, newTabLinks: false, iconStyle: "glass", iconSize: 62, iconRadius: 27, glyphSize: 65, columns: 6,
   align: "center", order: "time-search-links", vertical: -5, spacing: 24, accent: "#cbbce9",
+  wallX: 50, wallY: 50, saturation: 100,
+  colonSize: 7, colonGap: 38, clockTracking: -5, dateSize: 13, dateOpacity: 90, dateGap: 13, dateBadge: true,
+  linkGap: 9, labelSize: 12, glassOpacity: 12, glassBlur: 14,
+  searchHeight: 54, searchRadius: 28, searchNewTab: false, reduceMotion: false,
   links: brands.map(({ id, label, url }) => ({ id, label, url, icon: "auto" })),
 };
 
@@ -54,7 +65,7 @@ clock.replaceChildren(clockValue, clockPeriod);
 const blocks = { time: $("#time-block"), search: $("#search-form"), links: linkGrid };
 const linkEditor = $("#link-editor");
 const wallpaperById = new Map(WALLPAPERS.map((wallpaper) => [wallpaper.id, wallpaper]));
-const allowedIcons = new Set(["auto", "initial", "bookmark", ...brands.map(({ id }) => id)]);
+const allowedIcons = new Set(["auto", "favicon", "initial", "bookmark", ...brands.map(({ id }) => id)]);
 const validImage = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 const knownId = /^[a-zA-Z0-9_-]{1,60}$/;
 
@@ -96,7 +107,9 @@ function normalizeLinks(items) {
     ids.add(id);
     const tint = /^#[a-f0-9]{6}$/i.test(link.tint) ? link.tint : "";
     const image = typeof link.image === "string" && link.image.length <= 110000 && /^data:image\/png;base64,[a-z0-9+/]+=*$/i.test(link.image) ? link.image : "";
-    return [{ id, label, url, tint, image, icon: allowedIcons.has(link.icon) ? link.icon : "auto" }];
+    const tone = ['inherit', 'mono', 'color'].includes(link.tone) ? link.tone : 'inherit';
+    const scale = [45, 65, 85, 94].includes(link.scale) ? link.scale : 0;
+    return [{ id, label, url, tint, image, tone, scale, icon: allowedIcons.has(link.icon) ? link.icon : "auto" }];
   });
 }
 
@@ -182,6 +195,8 @@ function renderControls() {
 function renderRangeValue(control) {
   const output = control.closest(".field").querySelector("output");
   output.value = `${control.value}${control.dataset.unit ?? ""}`;
+  const exact = control.closest(".field").querySelector(".exact-value");
+  if (exact) exact.value = control.value;
 }
 
 function setFormatters(current) {
@@ -239,6 +254,17 @@ function paint(current) {
   const background = current.wallpaper === "custom" ? current.customWallpaper : wallpaperById.get(current.wallpaper)?.image;
   const tileWidth = Math.max(79, current.iconSize + 2);
   const css = {
+    "--wall-position": `${current.wallX}% ${current.wallY}%`,
+    "--wall-saturation": current.saturation / 100,
+    "--colon-size": `${current.colonSize / 100}em`,
+    "--colon-top": `${50 - current.colonGap / 2}%`,
+    "--colon-bottom": `${50 + current.colonGap / 2}%`,
+    "--clock-tracking": `${current.clockTracking / 100}em`,
+    "--date-size": `${current.dateSize}px`, "--date-opacity": current.dateOpacity / 100,
+    "--date-gap": `${current.dateGap}px`,
+    "--link-gap": `${current.linkGap}px`, "--label-size": `${current.labelSize}px`,
+    "--glass-opacity": current.glassOpacity / 100, "--glass-blur": `${current.glassBlur}px`,
+    "--search-height": `${current.searchHeight}px`, "--search-radius": `${current.searchRadius}px`,
     "--wall-color": current.backgroundColor,
     "--wall-image": background ? `url("${background}")` : "none",
     "--wall-fit": current.fit,
@@ -261,11 +287,13 @@ function paint(current) {
     "--icon-radius": `${current.iconRadius}%`,
     "--glyph-size": `${current.glyphSize}%`,
     "--tile-width": `${tileWidth}px`,
-    "--grid-width": `${tileWidth * current.columns + (current.columns - 1) * 9}px`,
+    "--grid-width": `${tileWidth * current.columns + (current.columns - 1) * current.linkGap}px`,
   };
   for (const [key, value] of Object.entries(css)) {
     if (root.style.getPropertyValue(key) !== String(value)) root.style.setProperty(key, value);
   }
+  root.dataset.motion = current.reduceMotion ? "reduced" : "full";
+  $("#date-row").dataset.badge = String(current.dateBadge);
   dashboard.dataset.align = current.align;
   dashboard.dataset.iconStyle = current.iconStyle;
   if (dashboard.dataset.order !== current.order) {
@@ -297,10 +325,14 @@ function renderGallery() {
 
     const tpl = $("#wallpaper-card");
     wallpaperGrid.replaceChildren(...cards.map((wallpaper) => {
-      const button = tpl.content.firstElementChild.cloneNode(true);
+      const button = document.importNode(tpl.content.firstElementChild, true);
       button.dataset.id = wallpaper.id;
       button.title = wallpaper.name;
-      if (wallpaper.thumb) button.querySelector("img").src = wallpaper.thumb;
+      const img = button.querySelector("img");
+      if (wallpaper.thumb) {
+        img.src = wallpaper.thumb;
+        img.addEventListener("error", () => { img.hidden = true; button.title = `${wallpaper.name} — изображение недоступно`; }, { once: true });
+      } else img.hidden = true;
       button.querySelector(".wallpaper-label").textContent = wallpaper.name;
       return button;
     }));
@@ -317,9 +349,14 @@ function brandFor(link) {
 }
 
 function drawIcon(container, link) {
+  const revision = (container.iconRevision || 0) + 1;
+  container.iconRevision = revision;
   container.replaceChildren();
   container.style.removeProperty("--brand-color");
   container.style.removeProperty("--icon-tint");
+  container.style.removeProperty("--glyph-size");
+  if (link.scale) container.style.setProperty("--glyph-size", `${link.scale}%`);
+  container.dataset.tone = link.tone || 'inherit';
   container.classList.toggle("tinted", Boolean(link.tint));
   if (link.tint) container.style.setProperty("--icon-tint", link.tint);
   if (link.image) {
@@ -332,6 +369,20 @@ function drawIcon(container, link) {
   const brand = brandFor(link);
   if (!brand && link.icon !== "bookmark") {
     container.textContent = Array.from(link.label)[0]?.toLocaleUpperCase("ru") ?? "•";
+    const hue = Array.from(new URL(link.url).hostname).reduce((n,c)=>(n*31+c.charCodeAt(0))%360,0);
+    container.style.setProperty('--brand-color', `hsl(${hue} 48% 48%)`);
+    if (link.icon === 'auto' || link.icon === 'favicon') {
+      const img = document.createElement('img');
+      img.className = 'site-icon'; img.alt = ''; img.referrerPolicy = 'no-referrer';
+      img.hidden = true;
+      img.addEventListener('load', () => {
+        if (container.iconRevision === revision) { img.hidden = false; container.replaceChildren(img); }
+      }, {once:true});
+      img.addEventListener('error', () => img.remove(), {once:true});
+      container.append(img);
+      img.src = new URL('/favicon.ico?dusk=1', link.url).href;
+      // Keep the monogram if a site has no favicon or cannot be reached.
+    }
     return;
   }
   const ns = "http://www.w3.org/2000/svg";
@@ -348,7 +399,7 @@ function renderLinks() {
   const cardTpl = $("#shortcut-card");
   const rowTpl = $("#link-list-item");
   linkGrid.replaceChildren(...settings.links.map((link) => {
-    const card = cardTpl.content.firstElementChild.cloneNode(true);
+    const card = document.importNode(cardTpl.content.firstElementChild, true);
     card.href = link.url;
     card.title = link.label;
     card.setAttribute("aria-label", link.label);
@@ -363,7 +414,7 @@ function renderLinks() {
     return card;
   }));
   linkList.replaceChildren(...settings.links.map((link, index) => {
-    const row = rowTpl.content.firstElementChild.cloneNode(true);
+    const row = document.importNode(rowTpl.content.firstElementChild, true);
     row.dataset.id = link.id;
     drawIcon(row.querySelector(".link-row-icon"), link);
     row.querySelector("strong").textContent = link.label;
@@ -380,9 +431,11 @@ let iconRevision = 0;
 function previewIcon() {
   $("#icon-tint").disabled = !$("#use-icon-tint").checked;
   $("#clear-icon").hidden = !draftImage;
-  drawIcon($("#icon-preview"), { url: webAddress($("#link-url").value) || "https://example.com",
-    label: $("#link-title").value || "D", icon: $("#link-icon").value,
-    tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "", image: draftImage });
+  const address = webAddress($("#link-url").value);
+  drawIcon($("#icon-preview"), { url: address || "https://example.com",
+    label: $("#link-title").value || "D", icon: address ? $("#link-icon").value : "initial",
+    tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "", image: draftImage,
+    tone: $("#link-tone").value, scale: Number($("#link-scale").value) });
 }
 linkEditor.addEventListener("input", previewIcon);
 $("#link-icon").addEventListener("change", () => { iconRevision++; linkEditor.querySelector('[type="submit"]').disabled = false; draftImage = ""; previewIcon(); });
@@ -423,6 +476,8 @@ function openEditor(link) {
   $("#link-title").value = link?.label ?? "";
   $("#link-url").value = link?.url ?? "";
   $("#link-icon").value = link?.icon ?? "auto";
+  $("#link-tone").value = link?.tone ?? "inherit";
+  $("#link-scale").value = link?.scale ?? 0;
   linkEditor.hidden = false;
   previewIcon();
   $("#link-title").focus();
@@ -514,6 +569,17 @@ async function readWallpaper(file) {
 }
 
 for (const [key, control] of controls) {
+  if (control.type === "range") {
+    const number = document.createElement("input");
+    number.type = "number"; number.className = "exact-value";
+    number.min = control.min; number.max = control.max; number.step = "1";
+    number.setAttribute("aria-label", control.closest("label").querySelector("span").firstChild.textContent.trim() + " — точное значение");
+    control.closest("label").append(number);
+    number.addEventListener("change", () => {
+      if (!number.validity.valid || number.value === "") { number.value = control.value; return; }
+      update({ [key]: number.valueAsNumber });
+    });
+  }
   control.addEventListener("change", () => {
     const value = control.type === "checkbox" ? control.checked : control.type === "range" ? control.valueAsNumber : control.value;
     update({ [key]: value });
@@ -531,7 +597,7 @@ async function selectWallpaper(id) {
   const request = ++wallpaperRequest;
   if (id === settings.wallpaper) return;
   const item = wallpaperById.get(id);
-  if (item?.image?.startsWith("https://")) {
+  if (item?.image) {
     const image = new Image();
     image.referrerPolicy = "no-referrer";
     image.src = item.image;
@@ -587,7 +653,7 @@ linkEditor.addEventListener("submit", (event) => {
   }
   const latest = readSettings() ?? settings;
   const id = editingLink ?? (globalThis.crypto?.randomUUID?.() || `link-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
-  const link = { id, label, url, icon: $("#link-icon").value, image: draftImage, tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "" };
+  const link = { id, label, url, icon: $("#link-icon").value, image: draftImage, tone: $("#link-tone").value, scale: Number($("#link-scale").value), tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "" };
   const links = latest.links.slice();
   if (editingLink) {
     const index = links.findIndex((item) => item.id === editingLink);
@@ -639,7 +705,9 @@ blocks.search.addEventListener("submit", (event) => {
   const query = search.value.trim();
   if (!query) return;
   const addressLike = /^https?:\/\//i.test(query) || /^[^\s/.]+(?:\.[^\s/.]+)+(?:[/?#][^\s]*)?$/.test(query);
-  location.assign((addressLike && webAddress(query)) || `${engines[settings.engine]}${encodeURIComponent(query)}`);
+  const destination = (addressLike && webAddress(query)) || `${engines[settings.engine]}${encodeURIComponent(query)}`;
+  if (settings.searchNewTab) window.open(destination, "_blank", "noopener,noreferrer");
+  else location.assign(destination);
 });
 search.addEventListener("input", () => { blocks.search.dataset.filled = String(Boolean(search.value.trim())); });
 

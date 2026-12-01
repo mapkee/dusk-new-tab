@@ -42,6 +42,8 @@ def build_mobile():
   <link rel="apple-touch-icon" href="icon-180.png">
   <meta name="theme-color" content="#19191b">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dusk">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script defer src="boot.js"></script>
 """
         page = (source / 'index.html').read_text(encoding='utf-8')

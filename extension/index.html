@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Dusk · Новая вкладка</title>
+  <link rel="icon" href="assets/icon-32.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="wallpapers.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="glyph-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></g></symbol>
+    <symbol id="glyph-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.15 15.15 4 4"/></g></symbol>
+    <symbol id="glyph-forward" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="glyph-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="glyph-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-edit" viewBox="0 0 24 24"><path d="m5 15 10-10 4 4-10 10H5zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-up" viewBox="0 0 24 24"><path d="M12 19V5m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-down" viewBox="0 0 24 24"><path d="M12 5v14m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-trash" viewBox="0 0 24 24"><path d="M5 7h14m-9 0V4h4v3m3 0-1 13H8L7 7m4 4v5m2-5v5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-bookmark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3-5 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="6" width="14" height="14" rx="3"/><path d="M5 10h14M9 4v4m6-4v4"/></g></symbol>
+<symbol id="glyph-youtube" viewBox="12 12 40 40"><rect x="17" y="21.5" width="30" height="21" rx="6.8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M29 27v10l8-5z" fill="currentColor"/></symbol>
+<symbol id="glyph-twitch" viewBox="12 12 40 40"><path d="M19.5 18.5H46v20l-7.5 7.5h-6l-5.5 5.2V46h-7.5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M29.5 25v10m8-10v10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></symbol>
+<symbol id="glyph-yandex" viewBox="12 12 40 40"><path d="m33 15 1.7 12.5 9.4-8.3-5.1 11.6 12.6-.8-11.3 5.4 9.4 7.9-12.5-2.7 3.2 12.1-7.9-9.6-2.6 11.8-2.7-12.1-9 7.8 4.7-11-12.2 1.4 10.1-6.1-10.2-5.9 12.1 1-4.8-10.9 9 8.3z" fill="currentColor" transform="translate(2.6 .8) scale(.92)"/></symbol>
+<symbol id="glyph-soundcloud" viewBox="12 12 40 40"><path d="M31 40h16.3a5.3 5.3 0 0 0 0-10.6c-.6 0-1.1.1-1.7.2A8 8 0 0 0 31 30.3z" fill="currentColor"/><path d="M17 37v-5m4 7V29m4 11V27m4 13V25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+<symbol id="glyph-vk" viewBox="12 12 40 40"><path d="M16 23c1 12 6 19 16 19h2v-7c4 .4 7 3 8.7 7h5.7c-1.6-5.1-5.1-8-8.2-9.8 3.3-2 5.8-5.4 6.4-9.2h-5c-1 4-4.2 7.7-7.6 8.2V23h-4.8v13.8c-3.8-.9-7.1-5.4-7.8-13.8z" fill="currentColor"/></symbol>
+<symbol id="glyph-mail" viewBox="12 12 40 40"><circle cx="31.5" cy="31.8" r="6.3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M37.8 25.5v9c0 3.5 4.9 4.3 6.1 1.5A13.2 13.2 0 1 0 32 45.4c3 0 5.5-.8 7.5-2.1" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>  </svg>
+  <div id="wallpaper" aria-hidden="true"></div>
+  <div class="wallpaper-shade" aria-hidden="true"></div>
+
+  <main class="screen" aria-label="Новая вкладка">
+    <div id="dashboard" class="dashboard">
+      <section id="time-block" class="time-block" aria-label="Время и дата">
+        <time id="clock" datetime="00:00">&nbsp;</time>
+        <div id="date-row" class="date-row">
+          <svg aria-hidden="true"><use href="#glyph-calendar"/></svg>
+          <span id="date"></span>
+        </div>
+      </section>
+
+      <form id="search-form" class="search-form" role="search">
+        <svg class="search-glyph" aria-hidden="true"><use href="#glyph-search"/></svg>
+        <input id="search-input" type="search" aria-label="Поисковый запрос или адрес" autocomplete="off" spellcheck="false">
+        <button id="search-submit" class="search-submit icon-button" type="submit" title="Найти" aria-label="Найти">
+          <svg aria-hidden="true"><use href="#glyph-forward"/></svg>
+        </button>
+      </form>
+
+      <nav id="shortcut-grid" class="shortcut-grid" aria-label="Быстрые ссылки"></nav>
+    </div>
+  </main>
+
+  <button class="open-settings icon-button" id="open-settings" type="button" title="Настройки" aria-label="Настройки">
+    <svg aria-hidden="true"><use href="#glyph-settings"/></svg>
+  </button>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <header class="settings-header">
+      <div class="settings-heading"><img src="assets/icon-48.png" alt=""><div><span class="brand-name">Dusk</span><h1 id="settings-title">Настройки</h1></div></div>
+      <button id="close-settings" class="icon-button" type="button" title="Закрыть" aria-label="Закрыть настройки"><svg aria-hidden="true"><use href="#glyph-close"/></svg></button>
+    </header>
+    <div class="tabs" role="tablist" aria-label="Разделы настроек">
+      <button type="button" role="tab" id="tab-wallpaper" aria-controls="pane-wallpaper" aria-selected="true">Обои</button>
+      <button type="button" role="tab" id="tab-clock" aria-controls="pane-clock" aria-selected="false" tabindex="-1">Часы</button>
+      <button type="button" role="tab" id="tab-links" aria-controls="pane-links" aria-selected="false" tabindex="-1">Ярлыки</button>
+      <button type="button" role="tab" id="tab-search" aria-controls="pane-search" aria-selected="false" tabindex="-1">Поиск</button>
+      <button type="button" role="tab" id="tab-layout" aria-controls="pane-layout" aria-selected="false" tabindex="-1">Макет</button>
+    </div>
+
+    <div class="settings-body" id="settings-body">
+      <section class="pane" id="pane-wallpaper" role="tabpanel" aria-labelledby="tab-wallpaper">
+        <div class="pane-top">
+          <h2>Обои Dusk</h2>
+          <label class="control-button upload-button" for="wallpaper-file"><svg aria-hidden="true"><use href="#glyph-upload"/></svg> Свои обои</label>
+          <input id="wallpaper-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/bmp">
+        </div>
+        <div id="wallpaper-grid" class="wallpaper-grid" aria-label="Обои"></div>
+        <div class="fields wallpaper-fields">
+          <label class="field field-color">Цвет фона<input type="color" data-setting="backgroundColor" aria-label="Цвет фона"></label>
+          <label class="field field-range"><span>Затемнение <output></output></span><input type="range" min="0" max="85" data-unit="%" data-setting="dim"></label>
+          <label class="field field-range"><span>Размытие <output></output></span><input type="range" min="0" max="22" data-unit="px" data-setting="blur"></label>
+          <label class="field">Заполнение<select data-setting="fit"><option value="cover">На весь экран</option><option value="contain">Целиком</option></select></label>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-clock" role="tabpanel" aria-labelledby="tab-clock" hidden>
+        <div class="fields">
+          <label class="field switch-field">Показывать часы<input type="checkbox" data-setting="showClock"></label>
+          <label class="field switch-field">Показывать дату<input type="checkbox" data-setting="showDate"></label>
+          <label class="field">Формат<select data-setting="clockFormat"><option value="12">12 часов</option><option value="24">24 часа</option></select></label>
+          <label class="field switch-field">Показывать AM/PM<input type="checkbox" data-setting="period"></label>
+          <label class="field switch-field">Показывать секунды<input type="checkbox" data-setting="seconds"></label>
+          <label class="field">Часовой пояс<select data-setting="zone"><option value="local">Как на устройстве</option><option value="Europe/Moscow">Москва</option><option value="Europe/London">Лондон</option><option value="Europe/Berlin">Берлин</option><option value="Asia/Dubai">Дубай</option><option value="Asia/Tokyo">Токио</option><option value="America/New_York">Нью-Йорк</option><option value="America/Los_Angeles">Лос-Анджелес</option><option value="UTC">UTC</option></select></label>
+          <label class="field">Шрифт<select data-setting="clockFont"><option value="soft">Мягкий</option><option value="clean">Геометрический</option><option value="mono">Моноширинный</option><option value="serif">С засечками</option></select></label>
+          <label class="field">Толщина<select data-setting="clockWeight"><option value="400">Обычная</option><option value="500">Средняя</option><option value="600">Полужирная</option><option value="700">Жирная</option><option value="800">Очень жирная</option></select></label>
+          <label class="field field-color">Цвет цифр<input type="color" data-setting="clockColor" aria-label="Цвет цифр"></label>
+          <label class="field field-range"><span>Размер <output></output></span><input type="range" min="64" max="200" data-unit="px" data-setting="clockSize"></label>
+          <label class="field field-range"><span>Непрозрачность <output></output></span><input type="range" min="35" max="100" data-unit="%" data-setting="clockOpacity"></label>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-links" role="tabpanel" aria-labelledby="tab-links" hidden>
+        <div class="pane-top">
+          <h2>Быстрые ссылки</h2>
+          <button type="button" class="control-button" id="add-link"><svg aria-hidden="true"><use href="#glyph-plus"/></svg> Добавить</button>
+        </div>
+        <form id="link-editor" class="link-editor" hidden>
+          <label class="field">Название<input type="text" id="link-title" maxlength="44" placeholder="Почта" required></label>
+          <label class="field">Адрес<input type="text" id="link-url" inputmode="url" maxlength="2048" placeholder="example.com" required></label>
+          <label class="field">Иконка<select id="link-icon"><option value="auto">По адресу сайта</option><option value="initial">Первая буква</option><option value="bookmark">Закладка</option><option value="youtube">YouTube</option><option value="twitch">Twitch</option><option value="yandex">Ямузыка</option><option value="soundcloud">SoundCloud</option><option value="vk">ВК</option><option value="mail">Почта</option></select></label>
+          <div class="icon-customizer">
+            <span id="icon-preview" class="shortcut-icon" aria-hidden="true"></span>
+            <div><label class="control-button" for="custom-icon-file">Загрузить значок</label>
+            <input id="custom-icon-file" class="visually-hidden" type="file" accept="image/png,image/webp,image/jpeg">
+            <button type="button" class="control-button" id="clear-icon">Убрать картинку</button></div>
+          </div>
+          <label class="field switch-field">Свой оттенок плитки<input type="checkbox" id="use-icon-tint"></label>
+          <label class="field field-color">Оттенок<input type="color" id="icon-tint" value="#9f92aa"></label>
+          <div class="editor-actions"><button type="button" class="control-button" id="cancel-link">Отмена</button><button type="submit" class="control-button primary">Сохранить</button></div>
+        </form>
+        <ul class="link-list" id="link-list"></ul>
+        <div class="fields">
+          <label class="field switch-field">Показывать ярлыки<input type="checkbox" data-setting="showLinks"></label>
+          <label class="field switch-field">Подписи под ярлыками<input type="checkbox" data-setting="linkLabels"></label>
+          <label class="field switch-field">Открывать в новой вкладке<input type="checkbox" data-setting="newTabLinks"></label>
+          <label class="field">Стиль иконок<select data-setting="iconStyle"><option value="glass">Дымчатое стекло</option><option value="contrast">Тёмные плитки</option><option value="outline">Контур</option><option value="bare">Только значки</option><option value="color">Цветные плитки</option></select></label>
+          <label class="field field-range"><span>Размер иконок <output></output></span><input type="range" min="42" max="92" data-unit="px" data-setting="iconSize"></label>
+          <label class="field field-range"><span>Ярлыков в ряду <output></output></span><input type="range" min="2" max="10" data-setting="columns"></label>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-search" role="tabpanel" aria-labelledby="tab-search" hidden>
+        <div class="fields">
+          <label class="field switch-field">Показывать поиск<input type="checkbox" data-setting="showSearch"></label>
+          <label class="field">Поисковик<select data-setting="engine"><option value="google">Google</option><option value="yandex">Яндекс</option><option value="duckduckgo">DuckDuckGo</option><option value="brave">Brave Search</option><option value="bing">Bing</option></select></label>
+          <label class="field field-stack">Подсказка в строке<input type="text" data-setting="searchHint" maxlength="84" placeholder="Оставь пустым для чистой строки"></label>
+          <label class="field field-range"><span>Ширина строки <output></output></span><input type="range" min="260" max="700" data-unit="px" data-setting="searchWidth"></label>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-layout" role="tabpanel" aria-labelledby="tab-layout" hidden>
+        <div class="fields">
+          <label class="field">По горизонтали<select data-setting="align"><option value="center">По центру</option><option value="left">Слева</option><option value="right">Справа</option></select></label>
+          <label class="field">Порядок блоков<select data-setting="order"><option value="time-search-links">Часы → Поиск → Ярлыки</option><option value="time-links-search">Часы → Ярлыки → Поиск</option><option value="search-time-links">Поиск → Часы → Ярлыки</option><option value="search-links-time">Поиск → Ярлыки → Часы</option><option value="links-time-search">Ярлыки → Часы → Поиск</option><option value="links-search-time">Ярлыки → Поиск → Часы</option></select></label>
+          <label class="field field-color">Цвет акцента<input type="color" data-setting="accent" aria-label="Цвет акцента"></label>
+          <label class="field field-range"><span>Смещение по высоте <output></output></span><input type="range" min="-24" max="24" data-unit="%" data-setting="vertical"></label>
+          <label class="field field-range"><span>Расстояние между блоками <output></output></span><input type="range" min="8" max="58" data-unit="px" data-setting="spacing"></label>
+        </div>
+      </section>
+    </div>
+
+    <footer class="settings-footer">
+      <div class="settings-files">
+        <button class="control-button" id="export-settings" type="button">Экспорт</button>
+        <label class="control-button upload-button" for="settings-file">Импорт</label>
+        <input id="settings-file" class="visually-hidden" type="file" accept=".json,application/json">
+      </div>
+      <button class="control-button subtle" id="reset-settings" type="button">Сбросить</button>
+    </footer>
+    <p class="panel-status" id="panel-status" role="status" hidden></p>
+  </dialog>
+
+  <template id="wallpaper-card">
+    <button class="wallpaper-card" type="button" aria-pressed="false">
+      <span class="wallpaper-preview"><img alt="" decoding="async" loading="lazy"><span class="wallpaper-check"><svg aria-hidden="true"><use href="#glyph-check"/></svg></span></span>
+      <span class="wallpaper-label"></span>
+    </button>
+  </template>
+  <template id="shortcut-card">
+    <a class="shortcut-card"><span class="shortcut-icon"></span><span class="shortcut-label"></span></a>
+  </template>
+  <template id="link-list-item">
+    <li class="link-row">
+      <span class="link-row-icon"></span><span class="link-row-text"><strong></strong><small></small></span>
+      <span class="link-row-actions">
+        <button class="icon-button" type="button" data-action="up" title="Выше" aria-label="Переместить выше"><svg aria-hidden="true"><use href="#glyph-up"/></svg></button>
+        <button class="icon-button" type="button" data-action="down" title="Ниже" aria-label="Переместить ниже"><svg aria-hidden="true"><use href="#glyph-down"/></svg></button>
+        <button class="icon-button" type="button" data-action="edit" title="Изменить" aria-label="Изменить ярлык"><svg aria-hidden="true"><use href="#glyph-edit"/></svg></button>
+        <button class="icon-button" type="button" data-action="delete" title="Удалить" aria-label="Удалить ярлык"><svg aria-hidden="true"><use href="#glyph-trash"/></svg></button>
+      </span>
+    </li>
+  </template>
+</body>
+</html>

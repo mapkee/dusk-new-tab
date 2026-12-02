@@ -130,7 +130,7 @@ function normalizeLinks(items) {
     ids.add(id);
     const tint = /^#[a-f0-9]{6}$/i.test(link.tint) ? link.tint : "";
     const image = typeof link.image === "string" && link.image.length <= 110000 && /^data:image\/png;base64,[a-z0-9+/]+=*$/i.test(link.image) ? link.image : "";
-    const style = ["inherit","native","glass","color","bare","outline","contrast"].includes(link.style) ? link.style : "inherit";
+    const style = ["inherit","browser","native","glass","color","bare","outline","contrast"].includes(link.style) ? link.style : "inherit";
     const tone = ['inherit', 'mono', 'color'].includes(link.tone) ? link.tone : 'inherit';
     const scale = [45, 65, 85, 94].includes(link.scale) ? link.scale : 0;
     const ink = /^#[a-f0-9]{6}$/i.test(link.ink) ? link.ink : "";
@@ -442,7 +442,7 @@ function drawIcon(container, link) {
   container.iconRevision = revision;
   container.replaceChildren();
   const style = link.style && link.style !== 'inherit' ? link.style : settings.iconStyle;
-  const native = style === 'native';
+  const native = style === 'native' || style === 'browser';
   container.dataset.style = style;
   container.style.removeProperty("--brand-color");
   container.style.removeProperty("--icon-tint");
@@ -538,7 +538,8 @@ function renderLinks() {
 let draftImage = "";
 let iconRevision = 0;
 function previewIcon() {
-  const native = ($("#link-style").value === 'inherit' ? settings.iconStyle : $("#link-style").value) === 'native';
+  const selectedStyle = ($("#link-style").value === 'inherit' ? settings.iconStyle : $("#link-style").value);
+  const native = ['native','browser'].includes(selectedStyle);
   $("#native-icon-note").hidden = !native;
   for (const id of ['use-icon-tint','use-icon-ink','link-tone','link-radius','link-opacity']) document.getElementById(id).disabled = native;
   $("#icon-tint").disabled = native || !$("#use-icon-tint").checked;
@@ -839,6 +840,7 @@ const layouts = {
   side: { align: "left", order: "time-search-links", clockSize: 128, iconSize: 58, spacing: 20, vertical: 2 }
 };
 const appearances = {
+  browser: { iconStyle: 'browser' },
   native: { iconStyle: 'native' },
   smoke: { iconStyle: 'glass', glyphColor: '#e0dee6', labelColor: '#e6e5e9', glassOpacity: 12, glassBlur: 14, iconRadius: 27, tileBorder: 32, tileShadow: 35 },
   color: { iconStyle: 'color', glyphColor: '#ffffff', labelColor: '#ffffff', glassOpacity: 20, iconRadius: 30, tileBorder: 18, tileShadow: 25 },
@@ -846,7 +848,7 @@ const appearances = {
 };
 const appearanceButtons = document.createElement('div');
 appearanceButtons.className = 'style-presets';
-appearanceButtons.innerHTML = '<button type="button" class="control-button" data-appearance="native">Оригинальные</button><button type="button" class="control-button" data-appearance="smoke">Дымчатые</button><button type="button" class="control-button" data-appearance="color">Цветные</button><button type="button" class="control-button" data-appearance="minimal">Чистые</button>';
+appearanceButtons.innerHTML = '<button type="button" class="control-button" data-appearance="browser">Цветные · единый стиль</button><button type="button" class="control-button" data-appearance="native">Оригинальные</button><button type="button" class="control-button" data-appearance="smoke">Дымчатые</button><button type="button" class="control-button" data-appearance="color">Цветные</button><button type="button" class="control-button" data-appearance="minimal">Чистые</button>';
 $('#pane-links .appearance-tuning .fields').before(appearanceButtons);
 appearanceButtons.addEventListener('click', event => {
   const button = event.target.closest('[data-appearance]');

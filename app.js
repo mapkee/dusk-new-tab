@@ -9,12 +9,12 @@ const maxLinks = 36;
 const maxWallpaperLength = 2_500_000;
 
 const brands = [
-  { id: "youtube", host: "youtube.com", color: "#ed373e", label: "YouTube", url: "https://www.youtube.com/" },
-  { id: "github", host: "github.com", color: "#7562a9", label: "GitHub", url: "https://github.com/" },
-  { id: "chatgpt", host: "chatgpt.com", color: "#218977", label: "ChatGPT", url: "https://chatgpt.com/" },
+  { id: "youtube", original: "assets/sites/youtube.png", host: "youtube.com", color: "#ed373e", label: "YouTube", url: "https://www.youtube.com/" },
+  { id: "github", original: "assets/sites/github.png", host: "github.com", color: "#7562a9", label: "GitHub", url: "https://github.com/" },
+  { id: "chatgpt", original: "assets/sites/chatgpt.png", host: "chatgpt.com", color: "#218977", label: "ChatGPT", url: "https://chatgpt.com/" },
   { id: "twitch", host: "twitch.tv", color: "#985df0", label: "Twitch", url: "https://www.twitch.tv/" },
   { id: "yandex", host: "music.yandex.ru", color: "#c5a00c", label: "Ямузыка", url: "https://music.yandex.ru/" },
-  { id: "soundcloud", host: "soundcloud.com", color: "#f17a3e", label: "SoundCloud", url: "https://soundcloud.com/" },
+  { id: "soundcloud", original: "assets/sites/soundcloud.png", host: "soundcloud.com", color: "#f17a3e", label: "SoundCloud", url: "https://soundcloud.com/" },
   { id: "vk", host: "vk.com", color: "#4398ed", label: "ВК", url: "https://vk.com/im" },
   { id: "mail", host: "mail.ru", color: "#5795e0", label: "mail", url: "https://mail.ru/" },
 ];
@@ -130,12 +130,13 @@ function normalizeLinks(items) {
     ids.add(id);
     const tint = /^#[a-f0-9]{6}$/i.test(link.tint) ? link.tint : "";
     const image = typeof link.image === "string" && link.image.length <= 110000 && /^data:image\/png;base64,[a-z0-9+/]+=*$/i.test(link.image) ? link.image : "";
+    const style = ["inherit","native","glass","color","bare","outline","contrast"].includes(link.style) ? link.style : "inherit";
     const tone = ['inherit', 'mono', 'color'].includes(link.tone) ? link.tone : 'inherit';
     const scale = [45, 65, 85, 94].includes(link.scale) ? link.scale : 0;
     const ink = /^#[a-f0-9]{6}$/i.test(link.ink) ? link.ink : "";
     const radius = [-1,0,15,27,40,50].includes(link.radius) ? link.radius : -1;
     const opacity = [45,65,85,100].includes(link.opacity) ? link.opacity : 100;
-    return [{ id, label, url, tint, image, tone, scale, ink, radius, opacity, icon: allowedIcons.has(link.icon) ? link.icon : "auto" }];
+    return [{ id, label, url, tint, image, style, tone, scale, ink, radius, opacity, icon: allowedIcons.has(link.icon) ? link.icon : "auto" }];
   });
 }
 
@@ -190,7 +191,7 @@ function setState(next) {
   settings = next;
   renderControls();
   paint(settings);
-  const needsLinks = ["newTabLinks", "linkLabels"].some((key) => previous[key] !== next[key])
+  const needsLinks = ["newTabLinks", "linkLabels", "iconStyle"].some((key) => previous[key] !== next[key])
     || JSON.stringify(previous.links) !== JSON.stringify(next.links);
   if (needsLinks) renderLinks();
   if (previous.wallpaper !== next.wallpaper || previous.customWallpaper !== next.customWallpaper) renderGallery();
@@ -369,7 +370,7 @@ function paint(current) {
   $("#date-row").hidden = !current.showDate;
   blocks.time.hidden = !current.showClock && !current.showDate;
   blocks.search.hidden = !current.showSearch;
-  blocks.links.hidden = !current.showLinks;
+  blocks.links.hidden = !current.showLinks || (!current.links.length && !current.showQuickAdd);
   search.placeholder = current.searchHint;
   tick(current);
 }
@@ -440,6 +441,9 @@ function drawIcon(container, link) {
   const revision = (container.iconRevision || 0) + 1;
   container.iconRevision = revision;
   container.replaceChildren();
+  const style = link.style && link.style !== 'inherit' ? link.style : settings.iconStyle;
+  const native = style === 'native';
+  container.dataset.style = style;
   container.style.removeProperty("--brand-color");
   container.style.removeProperty("--icon-tint");
   container.style.removeProperty("--glyph-size");
@@ -458,30 +462,30 @@ function drawIcon(container, link) {
   if (link.image) {
     const img = document.createElement("img");
     img.alt = "";
-    if (link.ink) img.style.filter = inkFilter(link.ink);
+    if (link.ink && !native) img.style.filter = inkFilter(link.ink);
     img.src = link.image;
     container.append(img);
     return;
   }
   const brand = brandFor(link);
-  if (!brand && link.icon !== "bookmark") {
+  if ((!brand || native) && link.icon !== "bookmark") {
     const monogram = document.createElement('span');
     monogram.className = 'monogram';
     monogram.textContent = Array.from(link.label)[0]?.toLocaleUpperCase("ru") ?? "•";
     container.replaceChildren(monogram);
     const hue = Array.from(new URL(link.url).hostname).reduce((n,c)=>(n*31+c.charCodeAt(0))%360,0);
     container.style.setProperty('--brand-color', `hsl(${hue} 48% 48%)`);
-    if (link.icon === 'auto' || link.icon === 'favicon') {
+    if (link.icon === 'auto' || link.icon === 'favicon' || (native && brand)) {
       const img = document.createElement('img');
       img.className = 'site-icon'; img.alt = ''; img.referrerPolicy = 'no-referrer';
-      if (link.ink) img.style.filter = inkFilter(link.ink);
+      if (link.ink && !native) img.style.filter = inkFilter(link.ink);
       img.hidden = true;
       img.addEventListener('load', () => {
         if (container.iconRevision === revision) { img.hidden = false; container.replaceChildren(img); }
       }, {once:true});
       img.addEventListener('error', () => img.remove(), {once:true});
       container.append(img);
-      img.src = new URL('/favicon.ico?dusk=1', link.url).href;
+      img.src = native && brand?.original ? brand.original : new URL('/favicon.ico?dusk=1', link.url).href;
       // Keep the monogram if a site has no favicon or cannot be reached.
     }
     return;
@@ -534,14 +538,17 @@ function renderLinks() {
 let draftImage = "";
 let iconRevision = 0;
 function previewIcon() {
-  $("#icon-tint").disabled = !$("#use-icon-tint").checked;
+  const native = ($("#link-style").value === 'inherit' ? settings.iconStyle : $("#link-style").value) === 'native';
+  $("#native-icon-note").hidden = !native;
+  for (const id of ['use-icon-tint','use-icon-ink','link-tone','link-radius','link-opacity']) document.getElementById(id).disabled = native;
+  $("#icon-tint").disabled = native || !$("#use-icon-tint").checked;
   $("#clear-icon").hidden = !draftImage;
-  $("#icon-ink").disabled = !$("#use-icon-ink").checked;
+  $("#icon-ink").disabled = native || !$("#use-icon-ink").checked;
   const address = webAddress($("#link-url").value);
   drawIcon($("#icon-preview"), { url: address || "https://example.com",
     label: $("#link-title").value || "D", icon: address ? $("#link-icon").value : "initial",
     tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "", image: draftImage,
-    tone: $("#link-tone").value, scale: Number($("#link-scale").value),
+    style: $("#link-style").value, tone: $("#link-tone").value, scale: Number($("#link-scale").value),
     ink: $("#use-icon-ink").checked ? $("#icon-ink").value : "", radius: Number($("#link-radius").value), opacity: Number($("#link-opacity").value) });
 }
 linkEditor.addEventListener("input", previewIcon);
@@ -590,6 +597,7 @@ function openEditor(link) {
   $("#icon-ink").value = link?.ink || "#e0dee6";
   $("#link-radius").value = link?.radius ?? -1;
   $("#link-opacity").value = link?.opacity ?? 100;
+  $("#link-style").value = link?.style ?? "inherit";
   $("#link-tone").value = link?.tone ?? "inherit";
   $("#link-scale").value = link?.scale ?? 0;
   linkEditor.hidden = false;
@@ -767,7 +775,7 @@ linkEditor.addEventListener("submit", (event) => {
   }
   const latest = readSettings() ?? settings;
   const id = editingLink ?? (globalThis.crypto?.randomUUID?.() || `link-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
-  const link = { id, label, url, ink: $("#use-icon-ink").checked ? $("#icon-ink").value : "", radius: Number($("#link-radius").value), opacity: Number($("#link-opacity").value), icon: $("#link-icon").value, image: draftImage, tone: $("#link-tone").value, scale: Number($("#link-scale").value), tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "" };
+  const link = { id, label, url, style: $("#link-style").value, ink: $("#use-icon-ink").checked ? $("#icon-ink").value : "", radius: Number($("#link-radius").value), opacity: Number($("#link-opacity").value), icon: $("#link-icon").value, image: draftImage, style: $("#link-style").value, tone: $("#link-tone").value, scale: Number($("#link-scale").value), tint: $("#use-icon-tint").checked ? $("#icon-tint").value : "" };
   const links = latest.links.slice();
   if (editingLink) {
     const index = links.findIndex((item) => item.id === editingLink);
@@ -831,13 +839,14 @@ const layouts = {
   side: { align: "left", order: "time-search-links", clockSize: 128, iconSize: 58, spacing: 20, vertical: 2 }
 };
 const appearances = {
+  native: { iconStyle: 'native' },
   smoke: { iconStyle: 'glass', glyphColor: '#e0dee6', labelColor: '#e6e5e9', glassOpacity: 12, glassBlur: 14, iconRadius: 27, tileBorder: 32, tileShadow: 35 },
   color: { iconStyle: 'color', glyphColor: '#ffffff', labelColor: '#ffffff', glassOpacity: 20, iconRadius: 30, tileBorder: 18, tileShadow: 25 },
   minimal: { iconStyle: 'bare', glyphColor: '#e8e4ed', labelColor: '#d8d1df', iconRadius: 15, tileBorder: 0, tileShadow: 0 }
 };
 const appearanceButtons = document.createElement('div');
 appearanceButtons.className = 'style-presets';
-appearanceButtons.innerHTML = '<button type="button" class="control-button" data-appearance="smoke">Дымчатые</button><button type="button" class="control-button" data-appearance="color">Цветные</button><button type="button" class="control-button" data-appearance="minimal">Чистые</button>';
+appearanceButtons.innerHTML = '<button type="button" class="control-button" data-appearance="native">Оригинальные</button><button type="button" class="control-button" data-appearance="smoke">Дымчатые</button><button type="button" class="control-button" data-appearance="color">Цветные</button><button type="button" class="control-button" data-appearance="minimal">Чистые</button>';
 $('#pane-links .appearance-tuning .fields').before(appearanceButtons);
 appearanceButtons.addEventListener('click', event => {
   const button = event.target.closest('[data-appearance]');

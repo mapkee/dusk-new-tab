@@ -1,11 +1,11 @@
 <p align="center"><img src="extension/assets/dusk.svg" width="72" alt="Dusk"></p>
 <h1 align="center">Dusk</h1>
 <p align="center">Твоя вкладка. Твой ритм.</p>
-<p align="center"><a href="https://raw.githubusercontent.com/mapkee/dusk-new-tab/v1.6.0/downloads/v1.6.0/Dusk-Chromium.zip"><strong>Скачать для компьютера</strong></a> · <a href="https://mapkee.github.io/dusk-new-tab/"><strong>Открыть на iPhone</strong></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/mapkee/dusk-new-tab/v1.7.0/downloads/v1.7.0/Dusk-Chromium.zip"><strong>Скачать для компьютера</strong></a> · <a href="https://mapkee.github.io/dusk-new-tab/"><strong>Открыть на iPhone</strong></a></p>
 
 ![Dusk на компьютере и iPhone](store/hero.png)
 
-Крупные часы, дымчатое стекло и любимые сайты под рукой. Без аккаунта и рекламы. Все изменения видны сразу и сохраняются на устройстве.
+Личная стартовая страница для браузера и iPhone: крупные часы, обои macOS и любимые сайты под рукой. Выбирай оригинальные цветные иконки сайтов или стеклянные плитки Dusk. Без аккаунта и рекламы. Все изменения видны сразу и сохраняются на устройстве.
 
 ## Сделай своей
 
@@ -21,7 +21,7 @@
 
 ## Установка
 
-**Brave, Chrome и Edge.** Скачай [Dusk-Chromium.zip](https://raw.githubusercontent.com/mapkee/dusk-new-tab/v1.6.0/downloads/v1.6.0/Dusk-Chromium.zip), распакуй в постоянную папку. Открой `brave://extensions`, `chrome://extensions` или `edge://extensions`, включи режим разработчика и нажми «Загрузить распакованное расширение». Выбери папку с `manifest.json`.
+**Brave, Chrome и Edge.** Скачай [Dusk-Chromium.zip](https://raw.githubusercontent.com/mapkee/dusk-new-tab/v1.7.0/downloads/v1.7.0/Dusk-Chromium.zip), распакуй в постоянную папку. Открой `brave://extensions`, `chrome://extensions` или `edge://extensions`, включи режим разработчика и нажми «Загрузить распакованное расширение». Выбери папку с `manifest.json`.
 
 **iPhone и iPad.** Открой [Dusk](https://mapkee.github.io/dusk-new-tab/) в Safari. Нажми «Поделиться» → «На экран “Домой”» → «Добавить». Если доступен пункт «Открывать как веб-приложение», включи его. Внутри Dusk есть кнопка с подсказкой установки. После загрузки интерфейс доступен без интернета. Выбранные фоны сохраняются автоматически; для всей коллекции открой настройки обоев и нажми «Скачать все обои». Прогресс загрузки виден в панели.
 
@@ -29,7 +29,13 @@
 
 **Safari на Mac.** В Safari → Настройки → Основные укажи адрес Dusk как домашнюю страницу и выбери её для новых вкладок и окон.
 
-**Firefox 142+.** Скачай [Dusk-Firefox.zip](https://raw.githubusercontent.com/mapkee/dusk-new-tab/v1.6.0/downloads/v1.6.0/Dusk-Firefox.zip). В `about:debugging#/runtime/this-firefox` нажми «Загрузить временное дополнение» и выбери ZIP. Установка действует до перезапуска браузера.
+**Firefox 142+.** Скачай [Dusk-Firefox.zip](https://raw.githubusercontent.com/mapkee/dusk-new-tab/v1.7.0/downloads/v1.7.0/Dusk-Firefox.zip). В `about:debugging#/runtime/this-firefox` нажми «Загрузить временное дополнение» и выбери ZIP. Установка действует до перезапуска браузера.
+
+## Оригинальные значки и чистый экран
+
+В настройках открой **Ярлыки → Оформление ярлыков → Стиль иконок → Оригинальные значки сайтов**. Иконки сохраняют исходные цвета, без стекла, рамки и фильтров. Для отдельного сайта свой режим выбирается в редакторе.
+
+В том же разделе выключи **«Кнопка “Добавить сайт” на странице»**, чтобы убрать её с главного экрана. Добавлять сайты через настройки можно и после этого.
 
 ## Вся коллекция macOS
 

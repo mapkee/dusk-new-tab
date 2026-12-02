@@ -242,10 +242,10 @@ svg { display: block; width: 20px; height: 20px; }
   font-weight: 500;
   text-shadow: 0 2px 7px #000;
 }
-[data-icon-style="contrast"] .shortcut-icon { background: #211f27ec; }
-[data-icon-style="outline"] .shortcut-icon { background: #14131d34; box-shadow: inset 0 0 0 1px #ffffff0d; }
-[data-icon-style="bare"] .shortcut-icon { border-color: transparent; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; filter: drop-shadow(0 3px 4px #0009); }
-[data-icon-style="color"] .shortcut-icon {
+.shortcut-icon[data-style="contrast"] { background: #211f27ec; }
+.shortcut-icon[data-style="outline"] { background: #14131d34; box-shadow: inset 0 0 0 1px #ffffff0d; }
+.shortcut-icon[data-style="bare"] { border-color: transparent; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; filter: drop-shadow(0 3px 4px #0009); }
+.shortcut-icon[data-style="color"] {
   color: #fff;
   background: color-mix(in srgb, var(--brand-color, var(--accent)), #242127 45%);
   background-image: linear-gradient(145deg, #ffffff35, #0000000a 42%, #0000004a);
@@ -284,7 +284,7 @@ svg { display: block; width: 20px; height: 20px; }
 }
 #settings[open] { display: grid; animation: panel-in 180ms ease-out; }
 #settings::backdrop { background: #100e1629; }
-@keyframes panel-in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+@keyframes panel-in { from { transform: translateX(10px); } to { transform: none; } }
 .settings-header, .settings-heading, .pane-top, .settings-footer, .settings-files {
   display: flex;
   align-items: center;
@@ -507,8 +507,9 @@ svg { display: block; width: 20px; height: 20px; }
 
 /* Dusk settings sheet */
 #settings {
-  background: linear-gradient(160deg, #34343bed, #19191feb 55%);
-  backdrop-filter: blur(32px) saturate(115%);
+  background: #25232b;
+  backdrop-filter: none;
+  -webkit-backdrop-filter:none;
   border-color: #ffffff25;
   border-radius: 30px;
 }
@@ -576,10 +577,10 @@ svg { display: block; width: 20px; height: 20px; }
 .shortcut-label { font-size:var(--label-size,12px); }
 .shortcut-icon[data-tone="mono"] img, .link-row-icon[data-tone="mono"] img,
 .shortcut-icon[data-tone="inherit"] .site-icon { filter:grayscale(1); opacity:.85; }
-[data-icon-style="color"] .shortcut-icon[data-tone="inherit"] .site-icon,
+.shortcut-icon[data-style="color"][data-tone="inherit"] .site-icon,
 .shortcut-icon[data-tone="color"] img { filter:none; opacity:1; }
 .shortcut-icon[data-tone="color"] svg, .link-row-icon[data-tone="color"] svg { color:var(--brand-color,currentColor); }
-.dashboard[data-icon-style="glass"] .shortcut-icon:not(.tinted) { background:linear-gradient(145deg,rgb(255 255 255 / var(--glass-opacity,.12)),rgb(255 255 255 / .025)); backdrop-filter:blur(var(--glass-blur,14px)); -webkit-backdrop-filter:blur(var(--glass-blur,14px)); }
+.shortcut-icon[data-style="glass"]:not(.tinted) { background:linear-gradient(145deg,rgb(255 255 255 / var(--glass-opacity,.12)),rgb(255 255 255 / .025)); backdrop-filter:blur(var(--glass-blur,14px)); -webkit-backdrop-filter:blur(var(--glass-blur,14px)); }
 .search-form { min-height:var(--search-height,54px); height:var(--search-height,54px); border-radius:var(--search-radius,28px); }
 .field-range { position:relative; padding-right:68px; }
 .exact-value { position:absolute; right:0; bottom:14px; width:60px; padding:4px; background:#19191b; border:1px solid #ffffff24; border-radius:7px; color:inherit; font-size:13px; }
@@ -599,7 +600,7 @@ svg { display: block; width: 20px; height: 20px; }
 .shortcut-icon[data-custom-ink="true"] svg,.link-row-icon[data-custom-ink="true"] svg { color:var(--glyph-color); }
 .shortcut-icon[data-tone] img,.link-row-icon[data-tone] img { opacity:var(--glyph-opacity,1); }
 .shortcut-icon[data-tone="inherit"] .site-icon,.shortcut-icon[data-tone="mono"] .site-icon,.link-row-icon[data-tone="mono"] .site-icon { filter:url("#dusk-ink-default"); }
-[data-icon-style="color"] .shortcut-icon[data-tone="inherit"] .site-icon { filter:none; }
+.shortcut-icon[data-style="color"][data-tone="inherit"] .site-icon { filter:none; }
 .monogram { font-size:calc(1em * var(--glyph-scale,1)); opacity:var(--glyph-opacity,1); }
 .shortcut-label { color:var(--label-color); opacity:var(--label-opacity,1); }
 .search-form { background:rgb(255 255 255 / var(--search-opacity,.24)); }
@@ -616,7 +617,7 @@ svg { display: block; width: 20px; height: 20px; }
 .appearance-tuning summary { padding:14px 0; cursor:pointer; font-size:14px; font-weight:600; }
 .appearance-tuning summary small { display:block; padding-top:5px; font-size:11px; font-weight:400; color:#afa6bb; }
 #settings .appearance-tuning .fields { border:0; padding:0; background:none; }
-.style-presets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:4px 0 12px; }
+.style-presets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:4px 0 12px; }
 .style-presets [data-appearance="color"] { background:linear-gradient(120deg,#70528377,#9c674877); }
 .app-info { font-size:11px; color:#a69caf; margin:16px 0 0; text-align:center; }
 @media(max-width:600px) {
@@ -674,3 +675,8 @@ svg { display: block; width: 20px; height: 20px; }
 .clock-demo { font-variant-numeric:tabular-nums; }
 @media(max-width:600px) { .clock-preview-card { position:sticky; top:0; z-index:4; box-shadow:0 12px 18px #24222b; } }
 @media(max-height:500px) { .clock-preview-card { position:static; } }
+
+:is(.shortcut-icon,.link-row-icon)[data-style="native"] { background:none!important; border:0!important; box-shadow:none!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; transform:none!important; filter:none!important; }
+#dashboard .shortcut-icon[data-style="native"] :is(img,svg,.monogram),#icon-preview[data-style="native"] :is(img,svg,.monogram),.link-row-icon[data-style="native"] :is(img,svg,.monogram) { filter:none!important; opacity:1!important; }
+.shortcut-icon[data-style="native"] .monogram { color:var(--brand-color,var(--glyph-color)); }
+.native-icon-note { padding:10px 12px; margin:10px 0; border-radius:12px; background:#ffffff08; color:#bfb5c8; font-size:12px; }

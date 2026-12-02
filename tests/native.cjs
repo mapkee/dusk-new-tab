@@ -1,0 +1,37 @@
+const{chromium,webkit}=require(process.env.DUSK_PLAYWRIGHT||'playwright');
+const assert=require('node:assert/strict');
+const base=process.env.DUSK_URL||'http://127.0.0.1:8765';
+const running=[];
+async function run(type,options,name){
+ const browser=await type.launch(options);running.push(browser);
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ await page.goto(`${base}/dist/mobile/`);
+ await page.locator('#open-settings').click();
+ const sheet=await page.locator('#settings').evaluate(el=>{const s=getComputedStyle(el);return {opacity:s.opacity,background:s.backgroundColor,image:s.backgroundImage,blur:s.backdropFilter}});
+ assert.equal(sheet.opacity,'1');assert.equal(sheet.image,'none');assert.equal(sheet.blur,'none');assert.ok(!sheet.background.includes('rgba'));
+ await page.locator('#tab-links').click();await page.locator('#pane-links .appearance-tuning summary').click();
+ await page.selectOption('[data-setting="iconStyle"]','native');
+ const imgs=page.locator('.shortcut-card img');assert.equal(await imgs.count(),4);
+ await imgs.evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()))});
+ assert.ok(await imgs.evaluateAll(imgs=>imgs.every(i=>i.getAttribute('src').startsWith('assets/sites/'))));
+ await page.evaluate(()=>update({links:settings.links.map(l=>({...l,ink:'#ff0000',tint:'#ff0000',opacity:45}))}));
+ const styles=await page.locator('.shortcut-card .shortcut-icon').evaluateAll(els=>els.map(el=>{const s=getComputedStyle(el),i=getComputedStyle(el.querySelector('img'));return {background:s.backgroundColor,border:s.borderTopWidth,shadow:s.boxShadow,blur:s.backdropFilter,filter:i.filter,opacity:i.opacity}}));
+ assert.ok(styles.every(s=>s.background==='rgba(0, 0, 0, 0)'&&s.border==='0px'&&s.shadow==='none'&&s.blur==='none'&&s.filter==='none'&&s.opacity==='1'),JSON.stringify(styles));
+ await page.locator('[data-setting="showQuickAdd"]').uncheck();
+ assert.ok(!await page.locator('.quick-add').isVisible());
+ await page.locator('#close-settings').click();await page.reload();
+ assert.ok(!await page.locator('.quick-add').isVisible());
+ await page.locator('#open-settings').click();await page.locator('#tab-links').click();
+ await page.locator('.link-row[data-id="youtube"] [data-action="edit"]').click();
+ assert.ok(await page.locator('#native-icon-note').isVisible());assert.ok(await page.locator('#use-icon-ink').isDisabled());
+ await page.selectOption('#link-style','glass');
+ assert.ok(!await page.locator('#use-icon-ink').isDisabled());
+ await page.locator('#link-editor button[type="submit"]').click();
+ assert.equal(await page.locator('.shortcut-card').first().locator('.shortcut-icon').getAttribute('data-style'),'glass');
+ assert.equal(await page.locator('.shortcut-card .shortcut-icon[data-style="native"] img').count(),3);
+ await page.evaluate(()=>update({iconStyle:'glass',links:defaults.links.map(l=>({...l,style:'native'}))}));
+ assert.equal(await page.locator('.shortcut-card .shortcut-icon[data-style="native"]').count(),4);
+ console.log(`${name}: original favicon colors, no tile or filters, per-link styles, persistent quick-add toggle, opaque sheet OK`);
+ await browser.close();
+}
+(async()=>{await run(chromium,{executablePath:'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe'},'native-chromium');await run(webkit,{},'native-webkit')})().catch(async e=>{console.error(e);await Promise.all(running.map(b=>b.close()));process.exit(1)});

@@ -24,7 +24,7 @@ async function run(type,options,name){
  fs.cpSync('dist/mobile',fixture,{recursive:true});
  fs.utimesSync(path.join(fixture,'sw.js'),new Date(),new Date(Date.now()+3000));
  await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
- await page.waitForFunction(()=>document.querySelector('.app-info')?.textContent.includes('1.7.0'),{},{timeout:30000}).catch(async e=>{console.log(await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state,caches:await caches.keys()}}));throw e});
+ await page.waitForFunction(()=>document.querySelector('.app-info')?.textContent.includes('1.8.0'),{},{timeout:30000}).catch(async e=>{console.log(await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state,caches:await caches.keys()}}));throw e});
  assert.equal(await page.locator('.shortcut-card').count(),1);
  assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).clockSize,key),143);
  await page.locator('.quick-add').click();
@@ -74,7 +74,7 @@ async function run(type,options,name){
   await page.screenshot({path:`dist/qa/${name}-${width}.png`});
  }
  assert.deepEqual(errors,[]);
- console.log(`${name}: open 1.4 tab upgraded to 1.7, settings preserved, every setting reachable, PNG upload without createImageBitmap, 42 offline backgrounds OK`);
+ console.log(`${name}: open 1.4 tab upgraded to 1.8, settings preserved, every setting reachable, PNG upload without createImageBitmap, 42 offline backgrounds OK`);
  await browser.close();
 }
 (async()=>{await run(chromium,{executablePath:'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe'},'iphone-chromium');await run(webkit,{},'iphone-webkit')})().catch(async e=>{console.error(e);await Promise.all(live.map(b=>b.close()));process.exit(1)});

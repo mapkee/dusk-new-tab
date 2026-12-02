@@ -31,6 +31,13 @@ async function run(type,options,name){
  assert.equal(await page.locator('.shortcut-card .shortcut-icon[data-style="native"] img').count(),3);
  await page.evaluate(()=>update({iconStyle:'glass',links:defaults.links.map(l=>({...l,style:'native'}))}));
  assert.equal(await page.locator('.shortcut-card .shortcut-icon[data-style="native"]').count(),4);
+ await page.evaluate(()=>update({iconStyle:'browser',links:defaults.links.map(l=>({...l,ink:'#ff0000',tint:'#ff0000',opacity:45}))}));
+ await page.locator('.shortcut-card img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()))});
+ const circles=await page.locator('.shortcut-card .shortcut-icon').evaluateAll(els=>els.map(e=>{const s=getComputedStyle(e),i=getComputedStyle(e.querySelector('img')),r=e.getBoundingClientRect();return {style:e.dataset.style,radius:s.borderRadius,bg:s.backgroundColor,width:r.width,height:r.height,filter:i.filter,opacity:i.opacity}}));
+ assert.ok(circles.every(c=>c.style==='browser'&&c.radius==='50%'&&c.width===c.height&&c.bg===circles[0].bg&&c.filter==='none'&&c.opacity==='1'),JSON.stringify(circles));
+ await page.locator('#close-settings').click();await page.reload();
+ assert.equal(await page.locator('.shortcut-card .shortcut-icon[data-style="browser"]').count(),4);
+ for(const width of [320,390,430]){await page.setViewportSize({width,height:844});assert.ok(await page.locator('#shortcut-grid').evaluate(e=>e.getBoundingClientRect().width<=261));}
  console.log(`${name}: original favicon colors, no tile or filters, per-link styles, persistent quick-add toggle, opaque sheet OK`);
  await browser.close();
 }

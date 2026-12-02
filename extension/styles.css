@@ -680,3 +680,18 @@ svg { display: block; width: 20px; height: 20px; }
 #dashboard .shortcut-icon[data-style="native"] :is(img,svg,.monogram),#icon-preview[data-style="native"] :is(img,svg,.monogram),.link-row-icon[data-style="native"] :is(img,svg,.monogram) { filter:none!important; opacity:1!important; }
 .shortcut-icon[data-style="native"] .monogram { color:var(--brand-color,var(--glyph-color)); }
 .native-icon-note { padding:10px 12px; margin:10px 0; border-radius:12px; background:#ffffff08; color:#bfb5c8; font-size:12px; }
+/* A shared silhouette and optical scale, with untouched favicon colours. */
+:is(.shortcut-icon,.link-row-icon)[data-style="browser"] {
+  border:1px solid #ffffff0d; border-radius:50%!important;
+  background:#303136; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+  transform:none; filter:none;
+}
+.shortcut-icon[data-style="browser"] :is(img,svg) { width:calc(var(--glyph-size) * .78); height:calc(var(--glyph-size) * .78); object-fit:contain; border-radius:18%; }
+#dashboard .shortcut-icon[data-style="browser"] :is(img,svg,.monogram),#icon-preview[data-style="browser"] :is(img,svg,.monogram),.link-row-icon[data-style="browser"] :is(img,svg,.monogram) { filter:none!important; opacity:1!important; }
+.shortcut-card:is(:hover,:focus-visible) .shortcut-icon[data-style="browser"] { background:#3a3b41; border-color:#ffffff20; transform:none; }
+.shortcut-card:has(.shortcut-icon[data-style="browser"]) { gap:11px; }
+.shortcut-card:has(.shortcut-icon[data-style="browser"]) .shortcut-label { font-weight:500; line-height:1.3; letter-spacing:.01em; }
+.style-presets [data-appearance="browser"] { grid-column:1/-1; background:#ffffff12; }
+@media(max-width:600px) {
+  :root[data-mobile-columns="2"] .dashboard[data-icon-style="browser"] .shortcut-grid { width:min(100%,260px); row-gap:22px; }
+}

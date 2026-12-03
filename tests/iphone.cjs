@@ -24,10 +24,10 @@ async function run(type,options,name){
  fs.cpSync('dist/mobile',fixture,{recursive:true});
  fs.utimesSync(path.join(fixture,'sw.js'),new Date(),new Date(Date.now()+3000));
  await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
- await page.waitForFunction(()=>document.querySelector('.app-info')?.textContent.includes('1.8.0'),{},{timeout:30000}).catch(async e=>{console.log(await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state,caches:await caches.keys()}}));throw e});
+ await page.waitForFunction(()=>document.querySelector('.app-info')?.textContent.includes('1.9.0'),{},{timeout:30000}).catch(async e=>{console.log(await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state,caches:await caches.keys()}}));throw e});
  assert.equal(await page.locator('.shortcut-card').count(),1);
  assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).clockSize,key),143);
- await page.locator('.quick-add').click();
+ await page.locator('#open-settings').click();await page.locator('#tab-links').click();await page.locator('#add-link').click();
  await page.locator('#link-title').fill('Новый сайт');
  await page.locator('#link-url').fill(`${origin}/example`);
  await page.locator('#custom-icon-file').setInputFiles('extension/assets/icon-48.png');
@@ -66,7 +66,26 @@ async function run(type,options,name){
  }
  await page.locator('#tab-wallpaper').click();
  await page.locator('#download-wallpapers').click();
- await page.waitForFunction(()=>document.querySelector('#offline-pack-status').textContent.includes('Все 42'),{},{timeout:60000});
+ await page.waitForFunction(()=>document.querySelector('#offline-pack-status').textContent.includes('Вся коллекция'),{},{timeout:120000});
+ // WebKit's Windows offline emulation also blocks new blob URLs. Validate
+ // cached bytes there; exercise disconnected network requests in Chromium.
+ await context.setOffline(type!==webkit);
+ const cachedWallpapers=await page.evaluate(async cacheOnly=>{
+  let count=0;
+  for(const item of WALLPAPERS){
+   if(!item.image)continue;
+   const url=new URL(wallpaperImage(item),location.href).href;
+   const saved=await caches.match(url);
+   if(!saved)throw Error(`Missing offline file: ${item.id}`);
+   const blobURL=cacheOnly?URL.createObjectURL(await saved.blob()):null;
+   const image=new Image();image.src=blobURL||url;
+   try{await image.decode();}catch(e){throw Error(`${item.id}: ${e.message}`);}
+   image.src='';if(blobURL)URL.revokeObjectURL(blobURL);count++;
+  }
+  return count;
+ },type===webkit);
+ assert.equal(cachedWallpapers,77,'Every photo and vector must decode offline');
+ await context.setOffline(false);
  await page.locator('#close-settings').click();
  for(const width of [320,375,390,430]){
   await page.setViewportSize({width,height:844});
@@ -74,7 +93,7 @@ async function run(type,options,name){
   await page.screenshot({path:`dist/qa/${name}-${width}.png`});
  }
  assert.deepEqual(errors,[]);
- console.log(`${name}: open 1.4 tab upgraded to 1.8, settings preserved, every setting reachable, PNG upload without createImageBitmap, 42 offline backgrounds OK`);
+ console.log(`${name}: open 1.4 tab upgraded to 1.9, settings preserved, every setting reachable, PNG upload without createImageBitmap, complete HQ photo pack OK`);
  await browser.close();
 }
 (async()=>{await run(chromium,{executablePath:'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe'},'iphone-chromium');await run(webkit,{},'iphone-webkit')})().catch(async e=>{console.error(e);await Promise.all(live.map(b=>b.close()));process.exit(1)});

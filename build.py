@@ -57,7 +57,17 @@ def build_mobile():
             urls.append(url)
             digest.update(url.encode())
             digest.update(path.read_bytes())
-        worker = template.replace('__FILES__', json.dumps(urls)).replace('__HASH__', digest.hexdigest()[:16])
+        catalog = json.loads((source / 'wallpapers.js').read_text(encoding='utf-8-sig').split('=', 1)[1].strip().rstrip(';'))
+        photos = []
+        for item in catalog:
+            if not item.get('image') or item.get('vector'):
+                continue
+            photo = {'image': './' + item['image'], 'bytes': (site / item['image']).stat().st_size}
+            for key in ('portrait', 'fallback'):
+                if item.get(key): photo[key] = './' + item[key]
+            if item.get('portrait'): photo['portraitBytes'] = (site / item['portrait']).stat().st_size
+            photos.append(photo)
+        worker = template.replace('__FILES__', json.dumps(urls)).replace('__HASH__', digest.hexdigest()[:16]).replace('__WALLPAPERS__', json.dumps(photos))
         (site / 'sw.js').write_text(worker, encoding='utf-8')
         if output.exists():
             shutil.rmtree(output)

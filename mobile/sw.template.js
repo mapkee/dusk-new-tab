@@ -1,6 +1,9 @@
 const CACHE = 'dusk-mobile-__HASH__';
 const files = __FILES__;
-const isFullWallpaper = url => url.includes('/assets/macos/') && !url.includes('-thumb.');
+const photoCatalog = __WALLPAPERS__;
+const absolute = url => new URL(url,self.registration.scope).href;
+const allowedPhotos = new Set(photoCatalog.flatMap(item=>[item.image,item.portrait,item.fallback].filter(Boolean)).map(absolute));
+const isFullWallpaper = url => allowedPhotos.has(absolute(url));
 const shell = files.filter(url => !isFullWallpaper(url));
 
 self.addEventListener('install', event => {
@@ -16,7 +19,7 @@ self.addEventListener('activate', event => {
     for (const key of old) {
       const previous = await caches.open(key);
       for (const request of await previous.keys()) {
-        if (isFullWallpaper(request.url) && !await cache.match(request)) await cache.put(request, await previous.match(request));
+        if (allowedPhotos.has(request.url) && !await cache.match(request)) await cache.put(request, await previous.match(request));
       }
       await caches.delete(key);
     }
@@ -37,20 +40,33 @@ self.addEventListener('fetch', event => {
     const key = event.request.mode === 'navigate' ? './index.html' : url.origin + url.pathname;
     const cached = await cache.match(key);
     if (cached) return cached;
-    const response = await fetch(event.request);
-    if (response.ok && isFullWallpaper(url.pathname)) await cache.put(key, response.clone());
-    return response;
+    try {
+      const response = await fetch(event.request);
+      if (!response.ok && isFullWallpaper(url.pathname)) throw Error('Wallpaper unavailable');
+      if (response.ok && isFullWallpaper(url.pathname)) await cache.put(key, response.clone());
+      return response;
+    } catch (error) {
+      const item=photoCatalog.find(item=>absolute(item.image)===key || (item.portrait && absolute(item.portrait)===key));
+      if (item) {
+        for (const fallback of [item.image,item.portrait,item.fallback].filter(Boolean)) {
+          const saved=await cache.match(absolute(fallback));if(saved)return saved;
+        }
+      }
+      throw error;
+    }
   })());
 });
 
 self.addEventListener('message', event => {
   const port = event.ports[0];
   if (!port || !['CACHE_STATUS', 'CACHE_WALLPAPERS'].includes(event.data?.type)) return;
-  const wallpapers = files.filter(isFullWallpaper);
+  const portrait=event.data.variant==='portrait';
+  const wallpapers = photoCatalog.map(item=>portrait && item.portrait ? item.portrait : item.image);
+  const bytes = photoCatalog.reduce((sum,item)=>sum+(portrait && item.portrait ? item.portraitBytes : item.bytes),0);
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     const count = async () => (await Promise.all(wallpapers.map(url => cache.match(url)))).filter(Boolean).length;
-    if (event.data.type === 'CACHE_STATUS') { port.postMessage({ done: true, count: await count(), total: wallpapers.length }); return; }
+    if (event.data.type === 'CACHE_STATUS') { port.postMessage({ done: true, count: await count(), total: wallpapers.length, bytes }); return; }
     let completed = 0, failed = 0;
     const queue = wallpapers.slice();
     await Promise.all(Array.from({ length: 3 }, async () => {

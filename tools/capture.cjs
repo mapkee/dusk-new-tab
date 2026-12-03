@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
   const browser=await type.launch(options);
   try{
    const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile});
-   await page.addInitScript(()=>{const RealDate=Date;window.Date=class extends RealDate{constructor(...a){super(...(a.length?a:['2026-12-02T09:41:00']))}static now(){return new RealDate('2026-12-02T09:41:00').getTime()}};if(!localStorage.getItem('sumrak.settings.v1'))localStorage.setItem('sumrak.settings.v1',JSON.stringify({wallpaper:'graphite',iconStyle:'browser',showQuickAdd:false}));});
+   await page.addInitScript(()=>{const RealDate=Date;window.Date=class extends RealDate{constructor(...a){super(...(a.length?a:['2026-12-02T09:41:00']))}static now(){return new RealDate('2026-12-02T09:41:00').getTime()}};if(!localStorage.getItem('sumrak.settings.v1'))localStorage.setItem('sumrak.settings.v1',JSON.stringify({wallpaper:'macpaint-original',dim:36,iconStyle:'browser',showQuickAdd:false}));});
    await page.goto(`${base}/dist/mobile/`);
    assert.equal(await page.locator('.shortcut-card').count(),4);
    await page.screenshot({animations:"disabled",path:`dist/qa/${name}-start.png`});

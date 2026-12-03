@@ -33,7 +33,7 @@ frame(hero,R/'dist/qa/brave-start.png',(80,300,1200,800))
 frame(hero,R/'dist/qa/webkit-mobile-start.png',(1430,295,351,760),True)
 ImageDraw.Draw(hero).text((1430,1085),'Dusk на iPhone',font=font(23),fill='#c4bbc9')
 hero.save(R/'store/hero.png',optimize=True)
-settings=board('Каждая деталь — по-твоему.','42 фона macOS в комплекте. Мгновенный предпросмотр. Точные значения настроек.')
+settings=board('Каждая деталь — по-твоему.','78 фонов по разделам. 4K–6K, векторные волны и оригинальный MacPaint.')
 frame(settings,R/'dist/qa/brave-gallery.png',(80,300,1200,800))
 frame(settings,R/'dist/qa/webkit-mobile-gallery.png',(1430,295,351,760),True)
 settings.save(R/'store/settings.png',optimize=True)
@@ -57,16 +57,22 @@ width=d.textlength(caption,font=font(19))
 d.text(((440-width)/2,207),caption,font=font(19),fill='#b9b1c2')
 small.save(R/'store/promo-small.png',optimize=True)
 items=json.loads((R/'extension/wallpapers.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
-items=[i for i in items if i.get('collection')=='mac']
-gallery=board('Вся история macOS. В одной галерее.','Все 42 фона включены в Dusk вместе с миниатюрами.',(1920,1610))
-d=ImageDraw.Draw(gallery)
-for n,item in enumerate(items):
-    x=80+(n%7)*254; y=290+(n//7)*204
-    pic=ImageOps.fit(Image.open(R/'extension'/item['image']),(236,148),method=Image.Resampling.LANCZOS)
-    mask=Image.new('L',pic.size); ImageDraw.Draw(mask).rounded_rectangle((0,0,236,148),radius=12,fill=255)
-    gallery.paste(pic,(x,y),mask)
-    label=item['name'].replace('Tahoe Beach - ','Tahoe · ').replace('Big Sur Colorful ','Big Sur · ')
-    d.text((x,y+158),label,font=font(17),fill='#d1cbd9')
-d.text((80,1545),'Изображения macOS — Apple · архив 512 Pixels · превью реальных файлов Dusk',font=font(20),fill='#98909f')
+sections=[('local','Dusk · Волны и абстракции'),('retro','Ретро · Macintosh и MacPaint'),('mac','macOS · 4K–6K'),('classic','Mac OS 9 · 5K')]
+rows=sum((len([i for i in items if i.get('image') and (i.get('collection') or 'local')==key])+6)//7 for key,_ in sections)
+height=350+rows*204+len(sections)*66+70
+gallery=board('78 фонов. Чёткие детали.','macOS 4K–6K · Mac OS 9 в 5K · векторные Dusk · оригинальный MacPaint',(1920,height))
+d=ImageDraw.Draw(gallery); y=285
+for key,title in sections:
+ group=[i for i in items if (i.get('collection') or 'local')==key]
+ d.text((80,y),title,font=font(27,True),fill='#e2dce8'); y+=50
+ for n,item in enumerate(group):
+  x=80+(n%7)*254; tile_y=y+(n//7)*204
+  pic=ImageOps.fit(Image.open(R/'extension'/item['thumb']),(236,148),method=Image.Resampling.LANCZOS) if item.get('thumb') else Image.new('RGB',(236,148),'#19191b')
+  mask=Image.new('L',pic.size);ImageDraw.Draw(mask).rounded_rectangle((0,0,236,148),radius=12,fill=255)
+  gallery.paste(pic,(x,tile_y),mask)
+  label=item['name'].replace('Tahoe Beach - ','Tahoe · ').replace('Big Sur Colorful ','Big Sur · ')
+  d.text((x,tile_y+158),label,font=font(16),fill='#d1cbd9')
+ y+=((len(group)+6)//7)*204+16
+d.text((80,height-62),'Изображения macOS — Apple / архив 512 Pixels · исходные файлы доступны в приложении',font=font(18),fill='#98909f')
 gallery.save(R/'store/wallpapers.png',optimize=True)
 print('Created hero.png, settings.png, wallpapers.png')

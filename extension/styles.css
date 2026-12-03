@@ -5,7 +5,7 @@
   background: #19191b;
   --accent: #cbbce9;
   --wall-color: #19191b;
-  --wall-image: url("assets/graphite.webp");
+  --wall-image: url("assets/dusk/graphite.svg");
   --wall-fit: cover;
   --wall-dim: .38;
   --wall-blur: 0px;
@@ -680,6 +680,17 @@ svg { display: block; width: 20px; height: 20px; }
 #dashboard .shortcut-icon[data-style="native"] :is(img,svg,.monogram),#icon-preview[data-style="native"] :is(img,svg,.monogram),.link-row-icon[data-style="native"] :is(img,svg,.monogram) { filter:none!important; opacity:1!important; }
 .shortcut-icon[data-style="native"] .monogram { color:var(--brand-color,var(--glyph-color)); }
 .native-icon-note { padding:10px 12px; margin:10px 0; border-radius:12px; background:#ffffff08; color:#bfb5c8; font-size:12px; }
+.current-wallpaper { display:flex; align-items:center; gap:10px; padding:12px; margin-bottom:16px; border:1px solid #ffffff16; border-radius:16px; background:#ffffff05; }
+.current-wallpaper > img { flex:none; width:80px; height:60px; object-fit:cover; border-radius:9px; }
+.current-wallpaper > div { display:flex; flex:1; min-width:0; flex-direction:column; gap:3px; }
+.current-wallpaper small { color:#b9afc2; font-size:10px; }.current-wallpaper strong { font-size:13px; }.current-wallpaper span { font-size:10px; color:#b9afc2; }
+.current-wallpaper .control-button { padding-inline:8px; }
+.gallery-count { color:#a99daf; font-size:12px; margin:0 0 12px; }
+.gallery-section-heading { grid-column:1/-1; margin:8px 0 0; font-size:13px; color:#c6bbcf; font-weight:600; }
+.wallpaper-quality { position:absolute; top:7px; left:7px; padding:3px 6px; border-radius:6px; background:#17151fd9; color:#eee9f2; font-size:9px; line-height:1.2; }
+.tab-preview { display:flex; align-items:center; gap:10px; min-height:48px; padding:10px; border:1px solid #ffffff18; border-radius:12px; background:#19181e; margin-bottom:12px; }
+.tab-preview img { width:24px; height:24px; object-fit:contain; }.tab-preview span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+.tab-icon-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
 /* A shared silhouette and optical scale, with untouched favicon colours. */
 :is(.shortcut-icon,.link-row-icon)[data-style="browser"] {
   border:1px solid #ffffff0d; border-radius:50%!important;

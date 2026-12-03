@@ -82,13 +82,15 @@
           <label class="control-button upload-button" for="wallpaper-file"><svg aria-hidden="true"><use href="#glyph-upload"/></svg> Свои обои</label>
           <input id="wallpaper-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/bmp">
         </div>
+        <div class="current-wallpaper"><img id="current-wallpaper-thumb" alt=""><div><small>Сейчас на фоне</small><strong id="current-wallpaper-name"></strong><span id="current-wallpaper-quality"></span></div><button id="locate-wallpaper" class="control-button" type="button">Найти</button></div>
         <div class="gallery-tools">
           <label class="visually-hidden" for="gallery-filter">Коллекция обоев</label>
-          <select id="gallery-filter"><option value="all">Все коллекции</option><option value="mac">macOS</option><option value="local">Dusk и мои обои</option></select>
+          <select id="gallery-filter"><option value="all">Все разделы</option><option value="local">Dusk</option><option value="mac">macOS · 4K–6K</option><option value="classic">Mac OS 9 · 5K</option><option value="retro">Ретро · MacPaint</option><option value="mine">Свои фотографии</option></select>
           <button type="button" class="control-button" id="random-wallpaper">Случайные обои</button>
         </div>
         <label class="visually-hidden" for="wallpaper-search">Поиск обоев</label>
         <input id="wallpaper-search" type="search" placeholder="Найти обои по названию">
+        <p id="gallery-count" class="gallery-count"></p>
         <p id="gallery-empty" hidden>Обои с таким названием не найдены.</p>
 <details class="appearance-tuning"><summary>Настроить фон<small>Затемнение, размытие, цвет и положение</small></summary><div class="fields wallpaper-fields">
           <label class="field field-color">Цвет фона<input type="color" data-setting="backgroundColor" aria-label="Цвет фона"></label>
@@ -195,6 +197,13 @@
       </section>
 
       <section class="pane" id="pane-layout" role="tabpanel" aria-labelledby="tab-layout" hidden>
+        <details class="appearance-tuning"><summary>Название и значок вкладки<small>Текст в панели браузера и своя иконка</small></summary>
+          <div class="tab-preview"><img id="tab-preview-icon" alt=""><span id="tab-preview-title"></span></div>
+          <div class="fields"><label class="field field-stack">Название вкладки<input type="text" data-setting="tabTitle" maxlength="64" placeholder="Dusk · Новая вкладка"></label>
+          <label class="field switch-field">Время в названии вкладки<input type="checkbox" data-setting="tabTime"></label>
+          <label class="field">Значок вкладки<select data-setting="tabIcon"><option value="dusk">Dusk</option><option value="sun">Солнце</option><option value="moon">Луна</option><option value="none">Без значка</option><option value="custom">Своя картинка</option></select></label></div>
+          <div class="tab-icon-actions"><label class="control-button" for="tab-icon-file">Загрузить свой значок</label><input id="tab-icon-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp"><button id="clear-tab-icon" class="control-button" type="button">Убрать картинку</button></div>
+        </details>
         <div id="layout-presets" aria-label="Готовые макеты" role="group">
           <button type="button" class="layout-card" data-layout="classic"><span class="layout-mini" aria-hidden="true"><i></i><b></b><em></em></span>Классика</button>
           <button type="button" class="layout-card" data-layout="compact"><span class="layout-mini" aria-hidden="true"><i></i><b></b><em></em></span>Компактный</button>
@@ -236,7 +245,7 @@
 
   <template id="wallpaper-card">
     <button class="wallpaper-card" type="button" aria-pressed="false">
-      <span class="wallpaper-preview"><img alt="" decoding="async" loading="lazy"><span class="wallpaper-check"><svg aria-hidden="true"><use href="#glyph-check"/></svg></span></span>
+      <span class="wallpaper-preview"><img alt="" decoding="async" loading="lazy"><span class="wallpaper-quality"></span><span class="wallpaper-check"><svg aria-hidden="true"><use href="#glyph-check"/></svg></span></span>
       <span class="wallpaper-label"></span>
     </button>
   </template>

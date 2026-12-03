@@ -30,7 +30,7 @@ async function check(browserType, options, name, mobile) {
   }
   const full = await page.evaluate(async () => {
     let count=0;
-    for (const item of WALLPAPERS.filter(i=>i.collection==='mac')) { const img=new Image(); img.src=item.image; await img.decode(); count++; }
+    for (const item of WALLPAPERS.filter(i=>i.collection==='mac')) { const img=new Image(); img.src=wallpaperImage(item); await img.decode(); count++; img.src=''; }
     return count;
   });
   assert.equal(full,42);

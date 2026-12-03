@@ -13,3 +13,5 @@ The service marks identify links to those services; Dusk is independent of them.
 `sites/*.png` are original website favicons for YouTube, GitHub, SoundCloud and
 ChatGPT. Snapshots were retrieved through Google's favicon index during asset
 preparation; Dusk serves these files locally and does not call that service at runtime.
+
+The macOS and Mac OS 9 sources are attributed in wallpapers.js to the 512 Pixels archives. MacPaint original was supplied by the project owner and is preserved byte-for-byte; vector retro designs are separate alternatives.

@@ -55,7 +55,7 @@ pack.innerHTML = '<p id="offline-pack-status" role="status">Обои досту�
 document.getElementById('wallpaper-grid').before(pack);
 const info = document.createElement('div');
 info.className = 'app-info';
-info.innerHTML = '<p>Dusk 1.8.0 · Веб-приложение</p><button id="check-update" class="control-button" type="button">Проверить обновления</button><p id="update-status" role="status"></p>';
+info.innerHTML = '<p>Dusk 1.9.0 · Веб-приложение</p><button id="check-update" class="control-button" type="button">Проверить обновления</button><p id="update-status" role="status"></p>';
 document.getElementById('pane-layout').append(info);
 
 function workerRequest(type, progress = () => {}) {
@@ -76,14 +76,14 @@ function workerRequest(type, progress = () => {}) {
           else resolve(event.data);
         } else progress(event.data);
       };
-      registration.active.postMessage({ type }, [channel.port2]);
+      registration.active.postMessage({ type, variant:matchMedia('(max-width:600px) and (orientation:portrait)').matches?'portrait':'desktop' }, [channel.port2]);
     } catch (error) { stop(error); }
   });
 }
 async function refreshOfflineStatus() {
   try {
     const data = await workerRequest('CACHE_STATUS');
-    document.getElementById('offline-pack-status').textContent = `На устройстве: ${data.count} из ${data.total} фонов macOS.`;
+    document.getElementById('offline-pack-status').textContent = `Фото на устройстве: ${data.count} из ${data.total}. Полный пакет для этого экрана: ${Math.round(data.bytes/1024/1024)} МБ. Векторные фоны уже доступны офлайн.`;
   } catch { /* Older workers are replaced automatically after installation. */ }
 }
 document.getElementById('download-wallpapers').addEventListener('click', async event => {
@@ -93,7 +93,7 @@ document.getElementById('download-wallpapers').addEventListener('click', async e
   status.textContent = 'Загрузка коллекции…';
   try {
     const data = await workerRequest('CACHE_WALLPAPERS', data => { status.textContent = `Загружаем: ${data.count} из ${data.total}`; });
-    status.textContent = data.failed ? `Сохранено ${data.count} из ${data.total}. Повтори загрузку, когда появится интернет.` : `Все ${data.total} фона доступны без интернета.`;
+    status.textContent = data.failed ? `Сохранено ${data.count} из ${data.total}. Повтори загрузку, когда появится интернет.` : 'Вся коллекция доступна без интернета.';
   } catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }
 });
@@ -103,7 +103,7 @@ document.getElementById('check-update').addEventListener('click', async () => {
   try {
     if (!duskRegistration) throw Error();
     await duskRegistration.update();
-    status.textContent = duskRegistration.installing ? 'Обновление загружается. Страница обновится автоматически.' : 'Обновлений нет. У тебя Dusk 1.8.0.';
+    status.textContent = duskRegistration.installing ? 'Обновление загружается. Страница обновится автоматически.' : 'Обновлений нет. У тебя Dusk 1.9.0.';
   } catch { status.textContent = 'Проверка недоступна. Проверь подключение.'; }
 });
 document.addEventListener('visibilitychange', () => {

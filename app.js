@@ -50,11 +50,12 @@ const defaults = {
   showSearch: true, engine: "google", searchHint: "", searchWidth: 470,
   showLinks: true, linkLabels: true, newTabLinks: false, iconStyle: "glass", iconSize: 62, iconRadius: 27, glyphSize: 65, columns: 4,
   align: "center", order: "time-search-links", vertical: -5, spacing: 24, accent: "#cbbce9",
+  tabTitle:"Dusk · Новая вкладка", tabTime:false, tabIcon:"dusk",
   dateFont:"soft", labelFont:"soft", searchFont:"soft", uiFont:"soft",
   dateColor: "#e0dfe4", clockShadow: 40, dateIcon: true,
   glyphColor: "#e0dee6", labelColor: "#e6e5e9", labelOpacity: 100, tileBorder: 32, tileShadow: 35,
   searchColor: "#eeedf0", searchOpacity: 12, searchFontSize: 16,
-  horizontal: 0, mobileColumns: "2", showQuickAdd: true,
+  horizontal: 0, mobileColumns: "2", showQuickAdd: false, quickAddDefaultVersion: 1,
   wallX: 50, wallY: 50, saturation: 100,
   colonSize: 7, colonGap: 38, clockTracking: -5, dateSize: 13, dateOpacity: 90, dateGap: 13, dateBadge: true,
   linkGap: 9, labelSize: 12, glassOpacity: 12, glassBlur: 14,
@@ -148,6 +149,9 @@ function normalize(input) {
     if (raw.columns === 6) output.columns = 4;
     if (raw.mobileColumns === '3') output.mobileColumns = '2';
   }
+  output.quickAddDefaultVersion = 1;
+  if (raw.quickAddDefaultVersion !== 1) output.showQuickAdd = false;
+  output.tabIconImage = typeof raw.tabIconImage === 'string' && raw.tabIconImage.length <= 100000 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(raw.tabIconImage) ? raw.tabIconImage : '';
   output.links = normalizeLinks(raw.links);
   output.customWallpaper = typeof raw.customWallpaper === "string" && raw.customWallpaper.length <= maxWallpaperLength && validImage.test(raw.customWallpaper)
     ? raw.customWallpaper : "";
@@ -271,9 +275,30 @@ function fitClock(current) {
   const readout = $('#clock-size-readout');
   if (readout) readout.textContent = `${Math.round(parseFloat(getComputedStyle(clock).fontSize))} px на экране`;
 }
+function renderBrowserTab(current) {
+  let title = current.tabTitle || 'Dusk';
+  if (current.tabTime) {
+    const time = timeFormatter.formatToParts(new Date()).filter(p=>['hour','minute'].includes(p.type)).map(p=>p.value).join(':');
+    title = `${time} · ${title}`;
+  }
+  if (document.title !== title) document.title = title;
+  const shapes = {
+    none:'<svg xmlns="http://www.w3.org/2000/svg"/>',
+    sun:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#24232b"/><circle cx="16" cy="16" r="8" fill="#f1ba79"/></svg>',
+    moon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#24232b"/><path d="M22 24A12 12 0 0 1 11 5a10 10 0 0 0 11 19" fill="#e2d9ed"/></svg>'
+  };
+  const icon = current.tabIcon === 'custom' && current.tabIconImage ? current.tabIconImage : shapes[current.tabIcon] ? 'data:image/svg+xml,'+encodeURIComponent(shapes[current.tabIcon]) : 'assets/icon-128.png';
+  const link = document.querySelector('link[rel="icon"]');
+  if (link.getAttribute('href') !== icon) link.setAttribute('href',icon);
+  const preview = $('#tab-preview-icon');
+  if (preview && preview.getAttribute('src') !== icon) preview.src=icon;
+  const previewTitle=$('#tab-preview-title');if(previewTitle)previewTitle.textContent=title;
+  const clearIcon=$('#clear-tab-icon');if(clearIcon)clearIcon.hidden=!current.tabIconImage;
+}
 function tick(current = settings) {
-  if (!current.showClock && !current.showDate && !dialog.open) return;
   setFormatters(current);
+  renderBrowserTab(current);
+  if (!current.showClock && !current.showDate && !dialog.open) return;
   const now = new Date();
   if (current.showClock || dialog.open) {
     const parts = timeFormatter.formatToParts(now);
@@ -304,8 +329,12 @@ function tick(current = settings) {
   fitClock(current);
 }
 
+function wallpaperImage(item, current = settings) {
+  const phone = matchMedia('(max-width:600px) and (orientation:portrait)').matches;
+  return phone && current.fit === 'cover' && current.wallX === 50 && current.wallY === 50 && item?.portrait ? item.portrait : item?.image;
+}
 function paint(current) {
-  const background = current.wallpaper === "custom" ? current.customWallpaper : wallpaperById.get(current.wallpaper)?.image;
+  const background = current.wallpaper === "custom" ? current.customWallpaper : wallpaperImage(wallpaperById.get(current.wallpaper),current);
   const tileWidth = Math.max(79, current.iconSize + 2);
   const css = {
     "--date-font":fonts[current.dateFont], "--label-font":fonts[current.labelFont],
@@ -375,24 +404,43 @@ function paint(current) {
   tick(current);
 }
 
+function wallpaperQuality(item) {
+  if (item?.vector) return 'Вектор';
+  if (item?.original) return 'Оригинал';
+  const edge = Math.max(item?.width || 0,item?.height || 0);
+  return edge >= 5800 ? '6K' : edge >= 4800 ? '5K' : edge >= 3800 ? '4K' : '';
+}
+function currentWallpaperCard() {
+  const item = settings.wallpaper === 'custom' ? {id:'custom',name:'Своя фотография',thumb:settings.customWallpaper} : wallpaperById.get(settings.wallpaper);
+  const image = $('#current-wallpaper-thumb');
+  if (item?.thumb) { image.src = item.thumb; image.hidden = false; } else image.hidden = true;
+  $('#current-wallpaper-name').textContent = item?.name || 'Однотонный фон';
+  $('#current-wallpaper-quality').textContent = item?.vector ? 'Вектор · чёткие линии на любом экране' : item?.width ? `${wallpaperQuality(item)} · ${item.width} × ${item.height}` : settings.wallpaper === 'custom' ? 'Изображение сохранено на устройстве' : '';
+}
 function renderGallery() {
+  currentWallpaperCard();
   const query = $("#wallpaper-search").value.trim().toLowerCase();
   const group = $("#gallery-filter").value;
   const key = [settings.customWallpaper, query, group].join("|");
   if (galleryKey !== key) {
     const all = settings.customWallpaper
-      ? [{ id: "custom", name: "Мои обои", thumb: settings.customWallpaper }, ...WALLPAPERS]
+      ? [{ id: "custom", name: "Мои обои", collection:'mine', thumb: settings.customWallpaper }, ...WALLPAPERS]
       : WALLPAPERS;
     const cards = all.filter(item =>
       (group === "all" || (item.collection || "local") === group) &&
       item.name.toLowerCase().includes(query));
     $("#gallery-empty").hidden = cards.length > 0;
+    $('#gallery-empty').textContent = group === 'mine' && !query ? 'Добавь фотографию кнопкой «Свои обои».' : 'Обои с таким названием не найдены.';
+    $('#gallery-count').textContent = `В разделе: ${cards.length}`;
 
     const tpl = $("#wallpaper-card");
-    wallpaperGrid.replaceChildren(...cards.map((wallpaper) => {
+    const makeCard = (wallpaper) => {
       const button = document.importNode(tpl.content.firstElementChild, true);
       button.dataset.id = wallpaper.id;
-      button.title = wallpaper.name;
+      const quality = wallpaperQuality(wallpaper);
+      button.title = `${wallpaper.name}${wallpaper.width ? ` · ${wallpaper.width} × ${wallpaper.height}` : ''}${wallpaper.portrait ? ` · Телефон: ${wallpaper.portraitWidth} × ${wallpaper.portraitHeight}` : ''}`;
+      button.querySelector('.wallpaper-quality').textContent = quality;
+      button.querySelector('.wallpaper-quality').hidden = !quality;
       const img = button.querySelector("img");
       if (wallpaper.thumb) {
         img.src = wallpaper.thumb;
@@ -400,11 +448,22 @@ function renderGallery() {
       } else img.hidden = true;
       button.querySelector(".wallpaper-label").textContent = wallpaper.name;
       return button;
-    }));
+    };
+    const nodes = [];
+    const sections = {local:'Dusk · Волны и абстракции',retro:'Ретро · Macintosh и MacPaint',mac:'macOS · 4K–6K',classic:'Mac OS 9 · 5K',mine:'Свои фотографии'};
+    if (group === 'all') {
+      for (const [id,label] of Object.entries(sections)) {
+        const section = cards.filter(item => (item.collection || 'local') === id);
+        if (!section.length) continue;
+        const heading = document.createElement('h3');heading.className='gallery-section-heading';heading.textContent=`${label} · ${section.length}`;
+        nodes.push(heading,...section.map(makeCard));
+      }
+    } else nodes.push(...cards.map(makeCard));
+    wallpaperGrid.replaceChildren(...nodes);
     galleryKey = key;
   }
-  $("#random-wallpaper").disabled = !Array.from(wallpaperGrid.children).some(b => b.dataset.id !== settings.wallpaper);
-  for (const button of wallpaperGrid.children) button.setAttribute("aria-pressed", String(button.dataset.id === settings.wallpaper));
+  $("#random-wallpaper").disabled = !Array.from(wallpaperGrid.querySelectorAll('.wallpaper-card')).some(b => b.dataset.id !== settings.wallpaper);
+  for (const button of wallpaperGrid.querySelectorAll('.wallpaper-card')) button.setAttribute("aria-pressed", String(button.dataset.id === settings.wallpaper));
 }
 
 function brandFor(link) {
@@ -672,7 +731,7 @@ async function readWallpaper(file) {
   try {
     image.src = source;
     await image.decode();
-    const factor = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
+    const factor = Math.min(1, 4096 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(image.naturalWidth * factor));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * factor));
@@ -680,7 +739,7 @@ async function readWallpaper(file) {
     ctx.fillStyle = "#19191b";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-    for (const quality of [0.87, 0.72, 0.56]) {
+    for (const quality of [0.94, 0.87, 0.75]) {
       const webp = canvas.toDataURL("image/webp", quality);
       const data = webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality);
       if (data.length <= maxWallpaperLength && validImage.test(data)) return data;
@@ -723,7 +782,7 @@ async function selectWallpaper(id) {
   if (item?.image) {
     const image = new Image();
     image.referrerPolicy = "no-referrer";
-    image.src = item.image;
+    image.src = wallpaperImage(item);
     showStatus("Загрузка обоев…");
     try {
       await image.decode();
@@ -741,8 +800,13 @@ wallpaperGrid.addEventListener("click", event => {
 });
 $("#gallery-filter").addEventListener("change", renderGallery);
 $("#wallpaper-search").addEventListener("input", renderGallery);
+$('#locate-wallpaper').addEventListener('click',()=>{
+  $('#gallery-filter').value='all';$('#wallpaper-search').value=settings.wallpaper==='custom'?'Мои обои':wallpaperById.get(settings.wallpaper)?.name || '';
+  renderGallery();
+  wallpaperGrid.querySelector('.wallpaper-card')?.scrollIntoView({block:'nearest',behavior:settings.reduceMotion?'auto':'smooth'});
+});
 $("#random-wallpaper").addEventListener("click", () => {
-  const choices = Array.from(wallpaperGrid.children).filter(b => b.dataset.id !== settings.wallpaper);
+  const choices = Array.from(wallpaperGrid.querySelectorAll('.wallpaper-card')).filter(b => b.dataset.id !== settings.wallpaper);
   if (choices.length) selectWallpaper(choices[Math.floor(Math.random() * choices.length)].dataset.id);
 });
 
@@ -916,6 +980,19 @@ $("#settings-file").addEventListener("change", async (event) => {
   event.target.value = "";
   if (file) await importSettings(file);
 });
+$('#tab-icon-file').addEventListener('change',async event=>{
+  const file=event.target.files[0];event.target.value='';if(!file)return;
+  if(file.size>8*1024*1024 || !['image/png','image/jpeg','image/webp'].includes(file.type)){showStatus('Выбери PNG, JPG или WebP до 8 МБ.',true);return;}
+  const source=URL.createObjectURL(file);
+  try{
+    const image=new Image();image.src=source;await image.decode();
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=96;
+    const factor=96/Math.max(image.naturalWidth,image.naturalHeight),w=image.naturalWidth*factor,h=image.naturalHeight*factor;
+    canvas.getContext('2d').drawImage(image,(96-w)/2,(96-h)/2,w,h);
+    if(update({tabIconImage:canvas.toDataURL('image/png'),tabIcon:'custom'}))showStatus('Значок вкладки обновлён');
+  }catch{showStatus('Не удалось открыть изображение.',true);}finally{URL.revokeObjectURL(source);}
+});
+$('#clear-tab-icon').addEventListener('click',()=>update({tabIconImage:'',tabIcon:'dusk'}));
 $("#export-settings").addEventListener("click", exportSettings);
 $("#reset-settings").addEventListener("click", () => {
   if (window.confirm("Сбросить обои, оформление и ярлыки до исходных?")) {
@@ -952,6 +1029,7 @@ if (typeof ResizeObserver !== 'undefined') new ResizeObserver(entries => {
   if (Math.abs(width - observedClockWidth) > .5) { observedClockWidth = width; scheduleClockRefit(); }
 }).observe(dashboard);
 window.addEventListener('resize', scheduleClockRefit);
+window.addEventListener('resize',()=>paint(settings));
 document.fonts?.addEventListener('loadingdone', scheduleClockRefit);
 document.fonts?.ready.then(scheduleClockRefit);
 setInterval(tick, 500);
